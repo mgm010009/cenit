@@ -6,10 +6,11 @@ import { byId, realMin } from '../../data/selectors.js';
 import { toISO } from '../../lib/dates.js';
 import { fmtClock, fmtMin } from '../../lib/format.js';
 import { Button } from '../../ui/Button.jsx';
-import { DurationField, Segmented, Switch, TextArea } from '../../ui/Fields.jsx';
+import { Segmented, Switch, TextArea } from '../../ui/Fields.jsx';
 import { Sheet, useSheet } from '../../ui/Sheet.jsx';
 import { SubjectField } from '../../ui/Subject.jsx';
 import { useUI } from '../../ui/UIContext.jsx';
+import { DurationField } from '../../ui/Wheel.jsx';
 
 /** Se abre con el cronómetro en pausa. Cerrar el panel vuelve a donde estaba. */
 export function FinishSheet({ wasRunning }) {
@@ -48,9 +49,9 @@ export function FinishSheet({ wasRunning }) {
   };
 
   return (
-    <Sheet title="Guardar lo estudiado" eyebrow={`El cronómetro marca ${fmtClock(elapsed).text}`} onSubmit={save} onDismiss={resume}
+    <Sheet tone="focus" title="Guardar lo estudiado" eyebrow={`El cronómetro marca ${fmtClock(elapsed).text}`} onSubmit={save} onDismiss={resume}
       footer={<><Button variant="danger-quiet" onClick={discard}>Descartar</Button><Button type="submit" block>Guardar</Button></>}>
-      <DurationField label="Tiempo real" step={5} value={minutes} onChange={setMinutes} error={errors.minutes} hint="Ajústalo si te dejaste el cronómetro puesto." />
+      <DurationField open label="Tiempo real" step={1} value={minutes} onChange={setMinutes} error={errors.minutes} hint="Ajústalo si te dejaste el cronómetro puesto." />
       {!timer.subjectId && <SubjectField value={subjectId} onChange={setSubjectId} error={errors.subjectId} />}
       {planned && (
         <Switch checked={done} onChange={setDone} label="Dar la sesión por completada"

@@ -1,49 +1,67 @@
 :root {
-  /* Noche: del fondo a lo más cercano, cada capa sube un escalón de luz */
-  --bg: #0b1226;
-  --s1: #141f3b;
-  --s2: #1b294b;
-  --s3: #263760;
-  --well: #0e1730;
+  /* Noche con algo de violeta: deja que los colores de cada apartado destaquen */
+  --bg: #13122b;
+  --s1: #1d1c3d;
+  --s2: #282750;
+  --s3: #37366a;
+  --well: #15142f;
 
-  --line: rgba(150, 178, 255, 0.13);
-  --line-strong: rgba(150, 178, 255, 0.26);
-  --edge: rgba(190, 208, 255, 0.12);
+  --line: rgba(205, 200, 255, 0.11);
+  --line-strong: rgba(205, 200, 255, 0.22);
+  --edge: rgba(255, 255, 255, 0.1);
+  /* Contorno que recoge la luz de arriba a la izquierda y se apaga en el lado opuesto */
+  --contour: linear-gradient(150deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.1) 32%, rgba(255, 255, 255, 0.05) 64%, rgba(255, 255, 255, 0.18));
 
-  --text: #eef3ff;
-  --text-2: #b3c1e2;
-  --text-3: #8b9bc2;
+  --text: #f6f5ff;
+  --text-2: #c3c1e6;
+  --text-3: #9c99ca;
 
-  --blue: #3d7bff;
-  --blue-deep: #2459e0;
-  --blue-text: #8fb3ff;
-  --violet: #8f6cf5;
-  --violet-text: #bba6ff;
-  --green: #1fb57a;
-  --green-text: #58dca8;
+  --blue: #6d8bff;
+  --blue-deep: #4a5be6;
+  --blue-text: #b0beff;
+  --violet: #a67bff;
+  --violet-text: #cdb6ff;
+  --pink: #ff6b9d;
+  --pink-text: #ffa9c5;
+  --cyan: #2cc9e8;
+  --cyan-text: #8fe6f6;
+  --amber: #ffb545;
+  --mint: #36dca0;
+  --green: #1fb58a;
+  --green-text: #62e6b4;
   --orange: #e0832f;
-  --orange-text: #ffb573;
-  --red: #e14f62;
-  --red-text: #ff97a3;
-  --planned: #3d7bff;
+  --orange-text: #ffbf6e;
+  --red: #ea5466;
+  --red-text: #ffa0ab;
+  --planned: #5b7cff;
 
-  --r-s: 11px;
-  --r-m: 16px;
-  --r-l: 22px;
-  --r-xl: 28px;
+  --display: 'Gabarito Variable', 'Figtree Variable', system-ui, sans-serif;
 
-  --shadow-1: 0 1px 2px rgba(3, 7, 20, 0.4), 0 6px 16px -8px rgba(3, 7, 20, 0.6);
-  --shadow-2: 0 2px 4px rgba(3, 7, 20, 0.35), 0 18px 36px -16px rgba(3, 7, 20, 0.85);
-  --glow: 0 8px 24px -8px rgba(61, 123, 255, 0.6);
+  --r-m: 17px;
+  --r-l: 24px;
+  --r-xl: 32px;
+
+  --shadow-1: 0 1px 2px rgba(6, 4, 24, 0.35), 0 10px 22px -14px rgba(6, 4, 24, 0.8);
+  --shadow-2: 0 2px 5px rgba(6, 4, 24, 0.35), 0 24px 44px -20px rgba(6, 4, 24, 0.95);
 
   --ease: cubic-bezier(0.22, 0.8, 0.28, 1);
+  --spring: cubic-bezier(0.34, 1.5, 0.5, 1);
   --fast: 140ms;
   --mid: 260ms;
-  --slow: 600ms;
+  --slow: 650ms;
 
-  --nav: 64px;
+  --nav: 62px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
+  /* El menú flota: se separa del borde, pero no más de lo que ya separa el iPhone */
+  --nav-gap: max(12px, calc(var(--safe-b) - 8px));
   --gutter: 18px;
   --max: 480px;
 }
+
+/* Cada cosa que se añade tiene su color, y con él se tiñen su botón, su panel y sus tarjetas */
+:root, .tone-study { --a: #6d8bff; --a1: #5d78ff; --a2: #4a45d6; --at: #b0beff; }
+.tone-exam { --a: #ff6b9d; --a1: #ea447c; --a2: #bb2a68; --at: #ffa9c5; }
+.tone-task { --a: #2cc9e8; --a1: #14849f; --a2: #0e6685; --at: #8fe6f6; }
+.tone-grade { --a: #a67bff; --a1: #8f5ff2; --a2: #6a3fd0; --at: #cdb6ff; }
+.tone-focus { --a: #36dca0; --a1: #12855f; --a2: #0c6a57; --at: #8af0c9; }

@@ -35,7 +35,7 @@ export function ContentSheet({ examId, subjectId, id }) {
   };
 
   return (
-    <Sheet title={original ? 'Editar contenido' : 'Nuevo contenido'} eyebrow={examId ? parent.title : parent.name} onSubmit={save}
+    <Sheet tone={examId ? 'exam' : 'study'} title={original ? 'Editar contenido' : 'Nuevo contenido'} eyebrow={examId ? parent.title : parent.name} onSubmit={save}
       dirty={text !== (original?.text || '') || status !== (original?.status || 'sin')}
       footer={<>{original && <IconButton icon={Trash2} label="Eliminar contenido" className="icon-danger" onClick={remove} />}<Button type="submit" block>Guardar</Button></>}>
       <TextField label="Contenido" value={text} onChange={setText} error={error} placeholder="Evolución biológica" />

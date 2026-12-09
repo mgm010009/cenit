@@ -37,7 +37,7 @@ export default function GradesView() {
   return (
     <>
       <div className="mean-hero">
-        <div><span>Media general del curso</span><strong>{fmtGrade(mean)}</strong><small>con {plural(state.grades.length, 'evaluación', 'evaluaciones')}</small></div>
+        <div><span>Media del curso</span><strong>{fmtGrade(mean)}</strong><small>con {plural(state.grades.length, 'evaluación', 'evaluaciones')}</small></div>
         <MeanArc value={mean} />
       </div>
 

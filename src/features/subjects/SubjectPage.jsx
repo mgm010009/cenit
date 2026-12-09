@@ -8,7 +8,7 @@ import { Segmented } from '../../ui/Fields.jsx';
 import { AddLink, EmptyState, MissingPage, PageHeader, Section } from '../../ui/Layout.jsx';
 import { PlannedRealBar, Ring } from '../../ui/Progress.jsx';
 import { SubjectIcon } from '../../ui/Subject.jsx';
-import { useUI } from '../../ui/UIContext.jsx';
+import { useAddDefaults, useUI } from '../../ui/UIContext.jsx';
 import { ExamCard, pct } from '../exams/ExamPieces.jsx';
 import { GradeRow } from '../grades/GradeRow.jsx';
 import { TaskCard } from '../tasks/TaskCard.jsx';
@@ -17,6 +17,7 @@ export function SubjectPage({ id, tab = 'resumen' }) {
   const { state, today } = useStore();
   const { open } = useUI();
   const subject = byId(state.subjects, id);
+  useAddDefaults({ subjectId: subject?.id });
   if (!subject) return <MissingPage />;
 
   const stats = subjectStats(state, id, today);

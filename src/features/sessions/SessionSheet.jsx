@@ -6,9 +6,11 @@ import { isISODate } from '../../lib/dates.js';
 import { fmtMin } from '../../lib/format.js';
 import { newId } from '../../lib/id.js';
 import { Button, IconButton } from '../../ui/Button.jsx';
-import { DateField, DurationField, SESSION_PRESETS, Switch, TextArea } from '../../ui/Fields.jsx';
+import { DayField } from '../../ui/DayField.jsx';
+import { Switch, TextArea } from '../../ui/Fields.jsx';
 import { Sheet, useSheet } from '../../ui/Sheet.jsx';
 import { SubjectField } from '../../ui/Subject.jsx';
+import { DurationField, SESSION_PRESETS } from '../../ui/Wheel.jsx';
 import { useActions } from '../useActions.js';
 import { ContentPicker } from './ContentPicker.jsx';
 import { LinkField } from './LinkField.jsx';
@@ -35,7 +37,7 @@ export function SessionSheet({ id, defaults = {} }) {
     const found = {
       subjectId: !form.subjectId && 'Elige la asignatura',
       date: !isISODate(form.date) && 'Elige el día',
-      plannedMin: !unplanned && !form.plannedMin && 'Indica cuánto tiempo quieres dedicarle',
+      plannedMin: !unplanned && !form.plannedMin && 'Gira la rueda para indicar cuánto tiempo',
       real: form.done && !shownReal && 'Indica cuánto has estudiado',
     };
     setErrors(found);
@@ -52,7 +54,8 @@ export function SessionSheet({ id, defaults = {} }) {
 
   return (
     <Sheet
-      title={original ? 'Sesión de estudio' : 'Nueva sesión'}
+      tone="study"
+      title={original ? 'Sesión de estudio' : 'Planear estudio'}
       dirty={dirty}
       onSubmit={save}
       footer={(
@@ -60,7 +63,7 @@ export function SessionSheet({ id, defaults = {} }) {
           {original && <IconButton icon={Trash2} label="Eliminar sesión" className="icon-danger" onClick={async () => { if (await actions.deleteSession(original)) close(); }} />}
           {original && !form.done && !dirty
             ? <Button icon={Play} block onClick={() => actions.studySession(original)}>Estudiar ahora</Button>
-            : <Button type="submit" block>{original ? 'Guardar cambios' : 'Añadir sesión'}</Button>}
+            : <Button type="submit" block>{original ? 'Guardar cambios' : 'Añadir al plan'}</Button>}
         </>
       )}
     >
@@ -71,18 +74,18 @@ export function SessionSheet({ id, defaults = {} }) {
       <SubjectField value={form.subjectId} error={errors.subjectId}
         onChange={(subjectId) => set({ subjectId, examId: null, taskId: null, contentIds: [] })} />
       <LinkField {...form} onChange={set} />
-      <DateField label="Día" value={form.date} error={errors.date} onChange={(date) => set({ date })}
+      <DayField label="Día" value={form.date} error={errors.date} onChange={(date) => set({ date })} marks={exam ? { [exam.date]: 'var(--pink)' } : {}}
         hint={exam && form.date > exam.date ? 'Ojo: este día es posterior al examen.' : undefined} />
-      {!unplanned && (
-        <DurationField label="Tiempo previsto" value={form.plannedMin} onChange={(plannedMin) => set({ plannedMin })} presets={SESSION_PRESETS} error={errors.plannedMin} />
-      )}
       {form.done && (
-        <DurationField label="Tiempo estudiado de verdad" step={5} value={shownReal} error={errors.real}
+        <DurationField open label="Tiempo estudiado de verdad" step={1} value={shownReal} error={errors.real}
           onChange={(v) => { setReal(v); setDirty(true); }} />
+      )}
+      {!unplanned && (
+        <DurationField key={form.done ? 'hecha' : 'prevista'} open={!form.done} label="Tiempo previsto" value={form.plannedMin} onChange={(plannedMin) => set({ plannedMin })}
+          presets={form.done ? [] : SESSION_PRESETS} error={errors.plannedMin} />
       )}
       <ContentPicker subjectId={form.subjectId} examId={form.examId} value={form.contentIds} onChange={(contentIds) => set({ contentIds })} />
       <TextArea label="Descripción" optional value={form.note} onChange={(note) => set({ note })} placeholder="Esquema, ejercicios, repasar dudas…" />
     </Sheet>
   );
 }
-

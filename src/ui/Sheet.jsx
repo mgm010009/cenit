@@ -32,10 +32,11 @@ function SheetFrame({ children, onClosed }) {
 }
 
 /**
- * Panel inferior. `dirty` pide confirmación antes de perder lo escrito.
+ * Panel inferior. `tone` le da el color de lo que se añade: examen, tarea, estudio, nota…
+ * `dirty` pide confirmación antes de perder lo escrito.
  * `onSubmit` convierte el panel en formulario (la tecla Intro guarda).
  */
-export function Sheet({ title, eyebrow, children, footer, dirty = false, onSubmit, onDismiss }) {
+export function Sheet({ title, eyebrow, tone = 'study', children, footer, dirty = false, onSubmit, onDismiss }) {
   const { close, closing } = useSheet();
   const { confirm } = useUI();
   const panel = useRef(null);
@@ -54,7 +55,7 @@ export function Sheet({ title, eyebrow, children, footer, dirty = false, onSubmi
       <div className="sheet-backdrop" onClick={dismiss} />
       <Tag
         ref={panel}
-        className="sheet"
+        className={`sheet tone-${tone}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}

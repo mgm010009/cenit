@@ -1,41 +1,61 @@
 import { lazy, Suspense } from 'react';
-import { BookOpen, Plus } from 'lucide-react';
+import { BookOpen, ClipboardList, GraduationCap, Plus } from 'lucide-react';
 import { useStore } from '../../data/StoreContext.jsx';
-import { subjectStats } from '../../data/selectors.js';
+import { subjectStats, upcomingExams } from '../../data/selectors.js';
 import { fmtRelative } from '../../lib/dates.js';
 import { fmtGrade, plural } from '../../lib/format.js';
 import { navigate } from '../../lib/router.js';
-import { Button, IconButton } from '../../ui/Button.jsx';
+import { Button } from '../../ui/Button.jsx';
 import { Segmented } from '../../ui/Fields.jsx';
 import { EmptyState, PageHeader } from '../../ui/Layout.jsx';
 import { SubjectIcon } from '../../ui/Subject.jsx';
 import { useUI } from '../../ui/UIContext.jsx';
 import { ExamsList } from '../exams/ExamsList.jsx';
+import { TasksList } from '../tasks/TasksList.jsx';
 
 // Las gráficas pesan: solo se descargan al abrir las notas.
 const GradesView = lazy(() => import('../grades/GradesView.jsx'));
 
-const VIEWS = [{ value: 'fichas', label: 'Asignaturas' }, { value: 'examenes', label: 'Exámenes' }, { value: 'notas', label: 'Notas' }];
-const ADD = {
-  fichas: { sheet: 'subject', label: 'Añadir asignatura' },
-  examenes: { sheet: 'exam', label: 'Añadir examen' },
-  notas: { sheet: 'grade', label: 'Añadir nota' },
-};
+const VIEWS = [{ value: 'fichas', label: 'Asignaturas', size: 1.15 }, { value: 'trabajo', label: 'Exámenes y tareas', size: 1.65 }, { value: 'notas', label: 'Notas', size: 0.8 }];
+const PATHS = { fichas: 'asignaturas', trabajo: 'asignaturas/examenes', notas: 'asignaturas/notas' };
+const TITLES = { examenes: 'Exámenes', tareas: 'Tareas', notas: 'Notas' };
 
-export function SubjectsPage({ view = 'fichas' }) {
-  const { open } = useUI();
-  const current = ADD[view] ? view : 'fichas';
+export function SubjectsPage({ view }) {
+  const work = view === 'examenes' || view === 'tareas';
+  const current = work ? 'trabajo' : view === 'notas' ? 'notas' : 'fichas';
   return (
     <>
-      <PageHeader title={VIEWS.find((v) => v.value === current).label}
-        actions={<IconButton icon={Plus} label={ADD[current].label} className="icon-primary" onClick={() => open(ADD[current].sheet)} />} />
-      <Segmented label="Vista" options={VIEWS} value={current} onChange={(v) => navigate(v === 'fichas' ? 'asignaturas' : `asignaturas/${v}`, { replace: true })} />
+      <PageHeader title={TITLES[view] || 'Asignaturas'} />
+      <Segmented label="Vista" size="small" options={VIEWS} value={current} onChange={(v) => navigate(PATHS[v], { replace: true })} />
       <div className="tab-panel" key={current}>
         {current === 'fichas' && <SubjectGrid />}
-        {current === 'examenes' && <ExamsList />}
+        {work && (
+          <>
+            <WorkSwitch view={view} />
+            <div className="tab-panel tab-panel-inner" key={view}>{view === 'tareas' ? <TasksList /> : <ExamsList />}</div>
+          </>
+        )}
         {current === 'notas' && <Suspense fallback={<div className="loading" />}><GradesView /></Suspense>}
       </div>
     </>
+  );
+}
+
+/** Exámenes y tareas, uno al lado del otro, cada uno con su color y cuántos quedan. */
+function WorkSwitch({ view }) {
+  const { state, today } = useStore();
+  const items = [
+    { id: 'examenes', label: 'Exámenes', tone: 'exam', icon: GraduationCap, count: upcomingExams(state, today).length },
+    { id: 'tareas', label: 'Tareas', tone: 'task', icon: ClipboardList, count: state.tasks.filter((t) => t.status !== 'completada').length },
+  ];
+  return (
+    <div className="work-switch" role="radiogroup" aria-label="Exámenes o tareas">
+      {items.map((x) => (
+        <button key={x.id} type="button" role="radio" aria-checked={view === x.id} className={`tone-${x.tone}`} onClick={() => navigate(`asignaturas/${x.id}`, { replace: true })}>
+          <span className="tile-icon" aria-hidden="true"><x.icon size={19} /></span>{x.label}<b>{x.count}</b>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -67,6 +87,7 @@ function SubjectGrid() {
           </button>
         );
       })}
+      <button type="button" className="subject-new" onClick={() => open('subject')}><Plus size={22} aria-hidden="true" />Nueva asignatura</button>
     </div>
   );
 }

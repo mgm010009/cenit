@@ -39,7 +39,7 @@ export function SubjectSheet({ id }) {
   };
 
   return (
-    <Sheet title={original ? 'Editar asignatura' : 'Nueva asignatura'} dirty={dirty} onSubmit={save}
+    <Sheet tone="grade" title={original ? 'Editar asignatura' : 'Nueva asignatura'} dirty={dirty} onSubmit={save}
       footer={(
         <>
           {original && <IconButton icon={Trash2} label="Eliminar asignatura" className="icon-danger" onClick={remove} />}

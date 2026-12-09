@@ -3,9 +3,8 @@ import { CircleCheckBig, ClipboardList, Hourglass, Plus } from 'lucide-react';
 import { useStore } from '../../data/StoreContext.jsx';
 import { TASK_STATUS } from '../../data/constants.js';
 import { addDays, startOfWeek } from '../../lib/dates.js';
-import { Button, IconButton } from '../../ui/Button.jsx';
-import { Segmented } from '../../ui/Fields.jsx';
-import { EmptyState, PageHeader, Section } from '../../ui/Layout.jsx';
+import { Button } from '../../ui/Button.jsx';
+import { EmptyState, Section } from '../../ui/Layout.jsx';
 import { useUI } from '../../ui/UIContext.jsx';
 import { TaskCard } from './TaskCard.jsx';
 
@@ -29,7 +28,7 @@ function groupByDue(tasks, today) {
   return groups.filter((g) => g.items.length);
 }
 
-export function TasksPage() {
+export function TasksList() {
   const { state, today } = useStore();
   const { open } = useUI();
   const [filter, setFilter] = useState('pendiente');
@@ -37,21 +36,22 @@ export function TasksPage() {
   const groups = filter === 'completada'
     ? [{ title: null, items: list.sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || '')) }]
     : groupByDue(list.sort((a, b) => a.dueDate.localeCompare(b.dueDate) || b.priority - a.priority), today);
-  const options = TASK_STATUS.map((s) => ({ value: s.value, label: s.label, count: state.tasks.filter((t) => t.status === s.value).length || undefined }));
 
   return (
     <>
-      <PageHeader title="Tareas" actions={<IconButton icon={Plus} label="Añadir tarea" className="icon-primary" onClick={() => open('task')} />} />
-      <Segmented label="Filtrar tareas" size="small" options={options} value={filter} onChange={setFilter} />
-      <div className="tab-panel" key={filter}>
-        {list.length
-          ? groups.map((g) => (
-            <Section key={g.title || 'todas'} title={g.title}>
-              <div className="cards">{g.items.map((t) => <TaskCard key={t.id} task={t} />)}</div>
-            </Section>
-          ))
-          : <EmptyState {...EMPTY[filter]} action={filter === 'pendiente' && <Button icon={Plus} onClick={() => open('task')}>Añadir tarea</Button>} />}
+      <div className="chips chips-fill tone-task" role="radiogroup" aria-label="Filtrar tareas">
+        {TASK_STATUS.map((s) => {
+          const count = state.tasks.filter((t) => t.status === s.value).length;
+          return <button key={s.value} type="button" role="radio" className="chip" aria-checked={filter === s.value} onClick={() => setFilter(s.value)}>{s.label}{count > 0 && <small>{count}</small>}</button>;
+        })}
       </div>
+      {list.length
+        ? groups.map((g) => (
+          <Section key={g.title || 'todas'} title={g.title}>
+            <div className="cards">{g.items.map((t) => <TaskCard key={t.id} task={t} />)}</div>
+          </Section>
+        ))
+        : <EmptyState {...EMPTY[filter]} action={filter === 'pendiente' && <Button icon={Plus} onClick={() => open('task')}>Añadir tarea</Button>} />}
     </>
   );
 }

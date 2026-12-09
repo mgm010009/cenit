@@ -1,9 +1,10 @@
+import { ClipboardList, GraduationCap } from 'lucide-react';
 import { useStore } from '../../data/StoreContext.jsx';
 import { byId, upcomingExams } from '../../data/selectors.js';
-import { SelectField } from '../../ui/Fields.jsx';
 import { fmtDayMonth } from '../../lib/dates.js';
+import { ChoiceField } from '../../ui/Fields.jsx';
 
-/** Vincula a un examen o a una tarea. Sin asignatura elegida los enseña todos y la deduce. */
+/** Para qué se estudia: un examen o una tarea de la asignatura. Sin asignatura elegida los enseña todos y la deduce. */
 export function LinkField({ subjectId, examId, taskId, onChange }) {
   const { state, today } = useStore();
   const match = (x) => !subjectId || x.subjectId === subjectId;
@@ -12,9 +13,14 @@ export function LinkField({ subjectId, examId, taskId, onChange }) {
   const tasks = withCurrent(state.tasks.filter((t) => t.status !== 'completada' && match(t)), state.tasks, taskId);
   if (!exams.length && !tasks.length) return null;
 
-  const prefix = (x) => (subjectId ? '' : `${byId(state.subjects, x.subjectId)?.name} · `);
+  const options = [
+    ...exams.map((e) => ({ value: `exam:${e.id}`, label: e.title, note: fmtDayMonth(e.date), icon: GraduationCap, color: 'var(--pink)' })),
+    ...tasks.map((t) => ({ value: `task:${t.id}`, label: t.title, icon: ClipboardList, color: 'var(--cyan)' })),
+  ];
+  const current = examId ? `exam:${examId}` : taskId ? `task:${taskId}` : null;
   const select = (value) => {
-    const [kind, id] = (value || '').split(':');
+    // Volver a tocar la elegida la quita.
+    const [kind, id] = value === current ? [] : value.split(':');
     const item = kind === 'exam' ? byId(state.exams, id) : kind === 'task' ? byId(state.tasks, id) : null;
     onChange({
       examId: kind === 'exam' ? id : null,
@@ -23,19 +29,5 @@ export function LinkField({ subjectId, examId, taskId, onChange }) {
       contentIds: [],
     });
   };
-  return (
-    <SelectField label="Para el examen o la tarea" optional value={examId ? `exam:${examId}` : taskId ? `task:${taskId}` : ''} onChange={select}>
-      <option value="">Ninguno en concreto</option>
-      {exams.length > 0 && (
-        <optgroup label="Exámenes">
-          {exams.map((e) => <option key={e.id} value={`exam:${e.id}`}>{prefix(e)}{e.title} ({fmtDayMonth(e.date)})</option>)}
-        </optgroup>
-      )}
-      {tasks.length > 0 && (
-        <optgroup label="Tareas y trabajos">
-          {tasks.map((t) => <option key={t.id} value={`task:${t.id}`}>{prefix(t)}{t.title}</option>)}
-        </optgroup>
-      )}
-    </SelectField>
-  );
+  return <ChoiceField label="¿Para qué es?" optional options={options} value={current} onChange={select} />;
 }

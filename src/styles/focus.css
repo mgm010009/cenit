@@ -1,0 +1,81 @@
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+.focus { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+/* Al empezar, toda la pantalla toma el color de la asignatura */
+.focus-sky { position: fixed; inset: 0; z-index: -1; opacity: 0; pointer-events: none; background: radial-gradient(95% 55% at 50% 40%, color-mix(in srgb, var(--c) 44%, transparent), transparent 76%), linear-gradient(180deg, color-mix(in srgb, var(--c) 18%, #13122b), #0e0d24); transition: opacity 1100ms var(--ease); }
+.focus.is-running .focus-sky { opacity: 1; }
+.focus.is-paused .focus-sky { opacity: 0.35; }
+
+/* ---------- La esfera ---------- */
+.orb { --o: min(304px, 82vw, 42dvh); position: relative; display: grid; place-items: center; width: var(--o); height: var(--o); margin: 8px auto 6px; transition: --p 280ms linear; }
+.orb > * { position: absolute; inset: 0; }
+
+/* Aurora: tres luces que giran a distinto ritmo detrás de la esfera */
+.orb-aurora { inset: -24% !important; opacity: 0.5; transition: opacity 900ms; }
+.orb-aurora i { position: absolute; inset: 0; animation: drift 17s linear infinite; animation-play-state: paused; }
+.orb-aurora i:nth-child(1) { background: radial-gradient(32% 32% at 37% 35%, color-mix(in srgb, var(--c) 90%, transparent), color-mix(in srgb, var(--c) 30%, transparent) 60%, transparent); }
+.orb-aurora i:nth-child(2) { background: radial-gradient(31% 31% at 67% 43%, rgba(166, 91, 240, 0.85), rgba(166, 91, 240, 0.28) 60%, transparent); animation-duration: 23s; animation-direction: reverse; }
+.orb-aurora i:nth-child(3) { background: radial-gradient(30% 30% at 45% 68%, rgba(255, 122, 110, 0.75), rgba(255, 122, 110, 0.24) 60%, transparent); animation-duration: 29s; }
+.is-running .orb-aurora { opacity: 1; }
+.is-running .orb-aurora i { animation-play-state: running; }
+.is-paused .orb-aurora { opacity: 0.25; }
+@keyframes drift { to { transform: rotate(360deg); } }
+
+/* Ondas que salen al respirar: una cada tres segundos */
+.orb-waves { pointer-events: none; }
+.orb-waves i { position: absolute; inset: 11%; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--c) 60%, #fff); opacity: 0; }
+.is-running .orb-waves i { animation: wave 9s cubic-bezier(0.2, 0.6, 0.4, 1) infinite; }
+.orb-waves i:nth-child(2) { animation-delay: 3s !important; }
+.orb-waves i:nth-child(3) { animation-delay: 6s !important; }
+@keyframes wave { 0% { opacity: 0.55; transform: scale(0.96); } 70%, 100% { opacity: 0; transform: scale(1.5); } }
+
+.orb-ticks { width: 100%; height: 100%; }
+.orb-ticks line { stroke: rgba(255, 255, 255, 0.24); stroke-width: 1.7; stroke-linecap: round; transition: stroke 400ms; }
+.orb-ticks .is-major { stroke: rgba(255, 255, 255, 0.5); stroke-width: 2.4; }
+.orb-ticks .is-lit { stroke: color-mix(in srgb, var(--c) 45%, #fff); }
+.is-comet .orb-ticks .is-lit { stroke: rgba(255, 255, 255, 0.62); }
+
+.orb-track, .orb-arc { inset: 8.5% !important; border-radius: 50%; -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px)); mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px)); }
+.orb-track { background: rgba(10, 8, 32, 0.6); }
+.orb-arc { position: absolute; background: conic-gradient(color-mix(in srgb, var(--c) 35%, transparent), var(--c) calc(var(--p) * 180deg), color-mix(in srgb, var(--c) 45%, #fff) calc(var(--p) * 360deg), transparent calc(var(--p) * 360deg + 0.2deg)); transition: opacity 400ms; }
+.orb-head { position: absolute; inset: 8.5%; transform: rotate(calc(var(--p) * 360deg)); }
+.orb-head i { position: absolute; top: -3px; left: 50%; width: 19px; height: 19px; margin-left: -9.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 60%, transparent), 0 0 22px 4px color-mix(in srgb, var(--c) 80%, #fff); }
+/* Sin objetivo: cometa de cola larga, una vuelta por minuto */
+.is-comet .orb-arc { background: conic-gradient(transparent 38%, color-mix(in srgb, var(--c) 75%, transparent) 78%, color-mix(in srgb, var(--c) 40%, #fff)); }
+.is-comet .orb-head { transform: none; }
+.is-comet .orb-spin { animation: drift 60s linear infinite; }
+.is-comet.is-paused .orb-spin { animation-play-state: paused; }
+.orb.is-paused .orb-arc { opacity: 0.45; }
+.orb.is-paused .orb-head i { background: #cfcdf0; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.14); }
+.orb.is-reached { --c: #36dca0 !important; }
+
+.orb-core { inset: 17.5% !important; display: grid; place-items: center; border-radius: 50%; overflow: hidden; border: 1px solid transparent; background: radial-gradient(90% 70% at 50% 4%, color-mix(in srgb, var(--c) 40%, transparent), transparent) padding-box, linear-gradient(#2a2858, #17163a) padding-box, linear-gradient(165deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.08) 50%, color-mix(in srgb, var(--c) 45%, transparent)) border-box; box-shadow: inset 0 -20px 40px -20px rgba(6, 4, 24, 0.8), 0 26px 46px -20px rgba(6, 4, 24, 0.95); }
+.is-running .orb-core { animation: breath 9s ease-in-out infinite; }
+@keyframes breath { 50% { transform: scale(1.022); } }
+
+.orb-pick { position: relative; display: grid; justify-items: center; width: 100%; animation: core-in 420ms var(--ease); }
+.orb-pick > small { margin-bottom: -2px; font-size: 0.86rem; font-weight: 560; color: var(--text-2); }
+.orb-pick .wheel-scroll { width: calc(var(--o) * 0.58); }
+.orb-pick .wheel-scroll li { font-size: 1.9rem; font-weight: 690; }
+.orb-pick .wheel::before { content: ''; position: absolute; left: 4%; right: 4%; top: 50%; height: 44px; margin-top: -22px; border-radius: 22px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.17); }
+.orb-run { display: grid; justify-items: center; gap: 2px; animation: core-in 480ms var(--spring); }
+@keyframes core-in { from { opacity: 0; transform: scale(0.82); } }
+.orb-time { display: flex; font-family: var(--display); font-size: calc(var(--o) * 0.196); font-weight: 690; line-height: 1.16; }
+.orb-time.has-hours { font-size: calc(var(--o) * 0.142); }
+.orb-time .sep { width: 0.32em; text-align: center; transform: translateY(-0.06em); }
+/* Cada cifra ocupa siempre lo mismo y rueda hasta su número */
+.digit { width: 0.61em; height: 1.16em; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
+.digit > span { display: block; transition: transform 520ms var(--ease); }
+.digit i { display: block; height: 1.16em; text-align: center; }
+.orb-caption { font-size: 0.93rem; font-weight: 560; color: var(--text-2); }
+.is-reached .orb-caption { color: #8df5d0; }
+.is-paused .orb-time { animation: breathe 2.6s ease-in-out infinite; }
+
+.focus-subject { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 72px; padding: 12px 16px 12px 13px; border-radius: 24px; border: 1px solid transparent; background: linear-gradient(100deg, color-mix(in srgb, var(--c) 38%, #211f46), #211f46 78%) padding-box, linear-gradient(130deg, color-mix(in srgb, var(--c) 60%, #fff), rgba(255, 255, 255, 0.12) 60%) border-box; box-shadow: var(--shadow-1); transition: transform var(--mid) var(--spring); }
+.focus-subject:active { transform: scale(0.98); }
+.focus-subject > span:nth-child(2) { flex: 1; min-width: 0; display: grid; }
+.focus-subject strong { font-family: var(--display); font-size: 1.15rem; font-weight: 640; }
+.focus-subject small { font-size: 0.89rem; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.focus-subject > svg { color: var(--text-2); }
+.focus-controls { display: grid; grid-template-columns: 62px 1fr 62px; gap: 11px; }
+.focus-controls .icon-btn { width: 62px; height: 62px; border-radius: 22px; color: var(--text); }

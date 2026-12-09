@@ -1,9 +1,8 @@
-import { lazy, Suspense } from 'react';
-import { ChevronRight, Pause, Play, RotateCcw, Square, Target } from 'lucide-react';
+import { lazy, Suspense, useCallback } from 'react';
+import { ChevronRight, Pause, Play, RotateCcw, Square } from 'lucide-react';
 import { useStore } from '../../data/StoreContext.jsx';
 import { timerElapsed } from '../../data/reducer.js';
 import { byId, sessionTopic } from '../../data/selectors.js';
-import { fmtMin } from '../../lib/format.js';
 import { useNow } from '../../lib/hooks.js';
 import { navigate } from '../../lib/router.js';
 import { Button, IconButton } from '../../ui/Button.jsx';
@@ -11,12 +10,11 @@ import { Segmented } from '../../ui/Fields.jsx';
 import { PageHeader } from '../../ui/Layout.jsx';
 import { SubjectIcon } from '../../ui/Subject.jsx';
 import { useUI } from '../../ui/UIContext.jsx';
-import { Dial } from './Dial.jsx';
+import { Orb } from './Orb.jsx';
 
 const StatsView = lazy(() => import('../stats/StatsView.jsx'));
 
 const VIEWS = [{ value: 'cronometro', label: 'Cronómetro' }, { value: 'estadisticas', label: 'Estadísticas' }];
-const TARGETS = [{ value: null, label: 'Libre' }, { value: 25, label: '25 min' }, { value: 45, label: '45 min' }, { value: 60, label: '1 h' }];
 
 export function FocusPage({ view = 'cronometro' }) {
   const current = view === 'estadisticas' ? view : 'cronometro';
@@ -48,7 +46,8 @@ function TimerView() {
   const now = useNow(running);
   const elapsed = timerElapsed(timer, Math.max(now, timer.startedAt || 0));
   const subject = byId(state.subjects, timer.subjectId);
-  const preset = TARGETS.some((t) => t.value === timer.targetMin);
+  const color = subject?.color || 'var(--mint)';
+  const setTarget = useCallback((targetMin) => dispatch({ type: 'timer/setup', patch: { targetMin } }), [dispatch]);
 
   const finish = () => {
     dispatch({ type: 'timer/pause', now: Date.now() });
@@ -59,36 +58,25 @@ function TimerView() {
   };
 
   return (
-    <div className={`focus ${running ? 'is-running' : ''}`}>
-      <Dial elapsed={elapsed} targetMin={timer.targetMin} status={timer.status} />
+    <div className={`focus is-${timer.status}`} style={{ '--c': color }}>
+      <div className="focus-sky" aria-hidden="true" />
+      <Orb elapsed={elapsed} timer={timer} color={color} onTarget={setTarget} />
 
-      <button type="button" className="focus-subject" style={{ '--c': subject?.color || 'var(--blue)' }} onClick={() => open('timerSetup')}>
-        <SubjectIcon subject={subject || { color: 'var(--blue)' }} size={42} />
+      <button type="button" className={`focus-subject ${subject ? '' : 'is-empty'}`} onClick={() => open('timerSetup')}>
+        <SubjectIcon subject={subject || { color }} size={44} />
         <span><strong>{subject?.name || '¿Qué vas a estudiar?'}</strong><small>{timerTopic(state)}</small></span>
         <ChevronRight size={20} aria-hidden="true" />
       </button>
 
-      {idle && (
-        <div className="focus-target">
-          <span><Target size={16} aria-hidden="true" />Objetivo</span>
-          <div className="chips chips-fill" role="radiogroup" aria-label="Duración objetivo">
-            {TARGETS.map((t) => (
-              <button key={t.label} type="button" role="radio" className="chip" aria-checked={timer.targetMin === t.value} onClick={() => dispatch({ type: 'timer/setup', patch: { targetMin: t.value } })}>{t.label}</button>
-            ))}
-            <button type="button" role="radio" className="chip" aria-checked={!preset} onClick={() => open('timerSetup')}>{preset ? 'Otro' : fmtMin(timer.targetMin)}</button>
-          </div>
-        </div>
-      )}
-
       {idle
-        ? <Button icon={Play} block className="btn-big" onClick={() => dispatch({ type: 'timer/start', now: Date.now() })}>Empezar</Button>
+        ? <Button icon={Play} block variant="focus" className="btn-big" onClick={() => dispatch({ type: 'timer/start', now: Date.now() })}>Empezar</Button>
         : (
           <div className="focus-controls">
             <IconButton icon={RotateCcw} label="Poner a cero" onClick={reset} />
             {running
-              ? <Button icon={Pause} className="btn-big" onClick={() => dispatch({ type: 'timer/pause', now: Date.now() })}>Pausar</Button>
-              : <Button icon={Play} className="btn-big" onClick={() => dispatch({ type: 'timer/start', now: Date.now() })}>Reanudar</Button>}
-            <Button variant="secondary" icon={Square} className="btn-big" onClick={finish}>Finalizar</Button>
+              ? <Button variant="focus" icon={Pause} className="btn-big" onClick={() => dispatch({ type: 'timer/pause', now: Date.now() })}>Pausar</Button>
+              : <Button variant="focus" icon={Play} className="btn-big" onClick={() => dispatch({ type: 'timer/start', now: Date.now() })}>Seguir</Button>}
+            <IconButton icon={Square} label="Finalizar y guardar" onClick={finish} />
           </div>
         )}
     </div>

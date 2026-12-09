@@ -1,0 +1,63 @@
+.arrows { display: flex; }
+.arrows .icon-btn:first-child { border-radius: 15px 0 0 15px; border-right: 0; }
+.arrows .icon-btn:last-child { border-radius: 0 15px 15px 0; border-left: 0; box-shadow: -1px 0 0 var(--line-strong), var(--shadow-1); }
+.today-btn { height: 44px; padding: 0 14px; border-radius: 15px; font-family: var(--display); font-weight: 640; color: #2b1a00; background: linear-gradient(180deg, #ffcd7c, var(--amber)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 18px -10px var(--amber); transition: transform var(--mid) var(--spring); }
+.today-btn:active { transform: scale(0.92); }
+
+.cal-stage { margin: 0 -6px; overflow-x: clip; touch-action: pan-y; }
+.slide-next { animation: slide-next 320ms var(--ease); }
+.slide-prev { animation: slide-prev 320ms var(--ease); }
+@keyframes slide-next { from { opacity: 0; transform: translateX(52px); } }
+@keyframes slide-prev { from { opacity: 0; transform: translateX(-52px); } }
+
+/* ---------- Mes ---------- */
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 12px 9px 13px; border-radius: 28px; background: radial-gradient(90% 60% at 85% 0, rgba(255, 107, 157, 0.2), transparent 75%) padding-box, radial-gradient(90% 60% at 0 100%, rgba(109, 139, 255, 0.16), transparent 75%) padding-box, linear-gradient(#222147, #1b1a3a) padding-box, var(--contour) border-box; }
+.month-weekday { padding: 0 0 4px; text-align: center; font-size: 0.8rem; font-weight: 600; color: var(--text-3); }
+.month-weekday:nth-child(n + 6):nth-child(-n + 7) { color: var(--pink-text); }
+.month-day { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; height: 47px; border-radius: 15px; border: 1px solid transparent; transition: transform var(--mid) var(--spring), background-color var(--fast); }
+.month-day:active { transform: scale(0.88); }
+.month-day b { font-family: var(--display); font-size: 1.1rem; font-weight: 580; line-height: 1; }
+.month-day span { display: flex; gap: 3px; height: 6px; }
+.month-day i { width: 6px; height: 6px; border-radius: 3px; }
+.month-day i:only-child { width: 15px; }
+.month-day i.is-done { opacity: 0.42; }
+.month-day.is-out { opacity: 0.34; }
+/* Un día de examen se reconoce sin leer nada */
+.month-day.has-exam { background: linear-gradient(160deg, rgba(240, 72, 127, 0.95), rgba(170, 38, 104, 0.95)) padding-box, linear-gradient(160deg, #ffc4d8, rgba(255, 107, 157, 0.35)) border-box; box-shadow: 0 8px 16px -9px var(--pink); }
+.month-day.has-exam i { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75); }
+.month-day.is-today:not(.has-exam) b { color: var(--amber); font-weight: 760; }
+.month-day.is-today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.month-day.is-selected { opacity: 1; box-shadow: 0 0 0 2px #fff, 0 10px 22px -8px rgba(255, 255, 255, 0.35); }
+.month-day.is-selected:not(.has-exam) { background: rgba(255, 255, 255, 0.13); }
+.month .legend { grid-column: 1 / -1; margin-top: 8px; }
+
+/* ---------- Semana: cada columna crece con su estudio ---------- */
+.week { padding: 14px 9px 10px; border-radius: 28px; background: radial-gradient(90% 60% at 10% 0, rgba(109, 139, 255, 0.26), transparent 75%) padding-box, linear-gradient(#222147, #1b1a3a) padding-box, var(--contour) border-box; }
+.week-total { display: flex; gap: 22px; padding: 0 8px 12px; }
+.week-total div { display: grid; }
+.week-total span { font-size: 0.85rem; color: var(--text-2); }
+.week-total strong { font-family: var(--display); font-size: 1.4rem; font-weight: 670; line-height: 1.15; }
+.week-columns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.week-col { display: grid; justify-items: center; gap: 4px; padding: 5px 0 6px; border-radius: 18px; transition: background-color var(--mid); }
+.week-col.is-selected { background: rgba(255, 255, 255, 0.11); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+.week-stack { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; width: 100%; }
+.week-marks { display: grid; gap: 3px; margin-bottom: 3px; }
+.week-marks i { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 9px; color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 86%, #fff 6%), color-mix(in srgb, var(--c) 66%, #141030)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.week-marks i.is-done { opacity: 0.45; }
+.week-block { flex: 0 1 auto; display: grid; place-items: center; width: calc(100% - 8px); max-width: 38px; min-height: 16px; border-radius: 10px; color: #fff; overflow: hidden; border: 1px solid transparent; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 88%, #fff 5%), color-mix(in srgb, var(--c) 58%, #141030)) padding-box, linear-gradient(170deg, color-mix(in srgb, var(--c) 40%, #fff), rgba(255, 255, 255, 0.1) 70%) border-box; animation: grow 420ms var(--ease) backwards; transform-origin: bottom; }
+.week-block.is-done { background: linear-gradient(180deg, #1c8a6c, #14614f) padding-box, linear-gradient(170deg, #8df5d0, rgba(255, 255, 255, 0.1) 70%) border-box; }
+@keyframes grow { from { transform: scaleY(0.2); opacity: 0; } }
+.week-col > small { font-size: 0.72rem; font-weight: 540; color: var(--text-2); white-space: nowrap; letter-spacing: -0.02em; }
+.week-date { display: grid; justify-items: center; font-size: 0.75rem; font-weight: 560; color: var(--text-3); line-height: 1.15; }
+.week-date b { font-family: var(--display); font-size: 1.16rem; font-weight: 640; color: var(--text); }
+.is-today .week-date, .is-today .week-date b { color: var(--amber); }
+
+/* ---------- El día elegido ---------- */
+.agenda { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; margin-top: 6px; animation: panel-in 240ms var(--ease); }
+.agenda-head h2 { font-size: 1.28rem; font-weight: 680; letter-spacing: -0.012em; }
+.agenda-head p { font-size: 0.9rem; color: var(--text-2); }
+
+.assign-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 17px; border-radius: 20px; border: 1px solid transparent; background: linear-gradient(100deg, rgba(224, 131, 47, 0.28), rgba(224, 131, 47, 0.07)) padding-box, linear-gradient(#1f1e41, #1f1e41) padding-box, linear-gradient(120deg, #ffce94, rgba(224, 131, 47, 0.2) 60%) border-box; }
+.assign-card p { min-width: 0; display: grid; }
+.assign-card strong { font-size: 1rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.assign-card small { font-size: 0.85rem; color: var(--text-2); }

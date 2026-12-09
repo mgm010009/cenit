@@ -11,7 +11,7 @@ import { useActions } from '../useActions.js';
 function timeLabel(session) {
   const real = realMin(session);
   const planned = fmtMin(session.plannedMin);
-  if (session.done) return `${fmtMin(real)} hechos${session.plannedMin && session.plannedMin !== real ? ` de ${planned}` : ''}`;
+  if (session.done) return `Hecho · ${fmtMin(real)}${session.plannedMin && session.plannedMin !== real ? ` de ${planned}` : ''}`;
   return real ? `${fmtMin(real)} de ${planned}` : planned;
 }
 

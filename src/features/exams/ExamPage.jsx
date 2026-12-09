@@ -11,7 +11,7 @@ import { Segmented } from '../../ui/Fields.jsx';
 import { EmptyState, MissingPage, PageHeader } from '../../ui/Layout.jsx';
 import { Ring } from '../../ui/Progress.jsx';
 import { SubjectIcon } from '../../ui/Subject.jsx';
-import { useUI } from '../../ui/UIContext.jsx';
+import { useAddDefaults, useUI } from '../../ui/UIContext.jsx';
 import { SessionRow } from '../sessions/SessionRow.jsx';
 import { useActions } from '../useActions.js';
 import { ContentsBar, pct, prepLabel } from './ExamPieces.jsx';
@@ -23,6 +23,7 @@ export function ExamPage({ id }) {
   const { open } = useUI();
   const [tab, setTab] = useState('plan');
   const exam = byId(state.exams, id);
+  useAddDefaults({ subjectId: exam?.subjectId, examId: exam?.id });
   if (!exam) return <MissingPage />;
 
   const subject = byId(state.subjects, exam.subjectId);

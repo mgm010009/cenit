@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { CalendarPlus, Pencil, Play, Trash2 } from 'lucide-react';
+import { CalendarDays, CalendarPlus, Pencil, Play, Trash2 } from 'lucide-react';
 import { useStore } from '../../data/StoreContext.jsx';
 import { PRIORITY, TASK_STATUS } from '../../data/constants.js';
 import { byId, taskProgress, taskRealMin } from '../../data/selectors.js';
@@ -11,6 +11,17 @@ import { Bar } from '../../ui/Progress.jsx';
 import { Sheet, useSheet } from '../../ui/Sheet.jsx';
 import { useUI } from '../../ui/UIContext.jsx';
 import { useActions } from '../useActions.js';
+
+/** Día opcional de un paso: sale en el calendario como «Trabajo». */
+function StepDate({ step, late, onChange }) {
+  return (
+    <label className={`step-date ${step.date ? 'is-set' : ''} ${late ? 'is-late' : ''}`}>
+      <CalendarDays size={15} aria-hidden="true" />{step.date ? fmtDayMonth(step.date) : 'Día'}
+      <input type="date" aria-label={`Día para ${step.text}`} value={step.date || ''} onChange={(e) => onChange(e.target.value || null)}
+        onClick={(e) => { try { e.target.showPicker(); } catch { /* el móvil lo abre solo */ } }} />
+    </label>
+  );
+}
 
 export function TaskDetailSheet({ id }) {
   const { state, dispatch, today } = useStore();
@@ -28,7 +39,7 @@ export function TaskDetailSheet({ id }) {
   const time = [real > 0 && `${fmtMin(real)} dedicados`, task.estimatedMin > 0 && `${fmtMin(task.estimatedMin)} estimados`].filter(Boolean).join(' · ');
 
   return (
-    <Sheet title={task.title} eyebrow={`${task.type === 'trabajo' ? 'Trabajo' : 'Deberes'} · ${byId(state.subjects, task.subjectId)?.name}`}
+    <Sheet tone="task" title={task.title} eyebrow={`${task.type === 'trabajo' ? 'Trabajo' : 'Deberes'} · ${byId(state.subjects, task.subjectId)?.name}`}
       footer={(
         <>
           <IconButton icon={Trash2} label="Eliminar tarea" className="icon-danger" onClick={async () => { if (await actions.deleteTask(task)) close(); }} />
@@ -50,8 +61,8 @@ export function TaskDetailSheet({ id }) {
                 <CheckButton checked={s.done} onChange={() => actions.toggleSubtask(id, s.id)} label={s.text} />
                 <div className="row-main" onClick={() => actions.toggleSubtask(id, s.id)}>
                   <strong>{s.text}</strong>
-                  {s.date && <span className="row-meta"><b className={!s.done && s.date < today ? 'text-warn' : ''}>{fmtDayMonth(s.date)}</b></span>}
                 </div>
+                {!s.done && <StepDate step={s} late={!!s.date && s.date < today} onChange={(date) => dispatch({ type: 'task/save', task: { ...task, subtasks: task.subtasks.map((x) => (x.id === s.id ? { ...x, date } : x)) } })} />}
               </div>
             ))}
           </div>

@@ -47,8 +47,8 @@ export const PRIORITY = [
 /** Tipos de acontecimiento del calendario (colores comprobados sobre fondo oscuro). */
 export const EVENT_TYPES = {
   examen: { label: 'Examen', color: '#f0568a' },
-  estudio: { label: 'Estudio', color: '#3d7bff' },
-  deberes: { label: 'Deberes', color: '#14a8bd' },
-  trabajo: { label: 'Trabajo', color: '#8f6cf5' },
+  estudio: { label: 'Estudio', color: '#5b7cff' },
+  deberes: { label: 'Deberes', color: '#17a6bd' },
+  trabajo: { label: 'Trabajo', color: '#9a6bf5' },
   entrega: { label: 'Entrega', color: '#e0832f' },
 };

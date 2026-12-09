@@ -61,6 +61,7 @@ const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const fmtLong = (iso) => capital(fmt({ weekday: 'long', day: 'numeric', month: 'long' })(iso).replace(',', ''));
 export const fmtMedium = (iso) => capital(fmt({ weekday: 'short' })(iso)) + ` ${fromISO(iso).getDate()} ` + fmtMonthShort(iso);
 export const fmtMonthShort = fmt({ month: 'short' });
+export const fmtWeekdayLong = (iso) => capital(fmt({ weekday: 'long' })(iso));
 export const fmtWeekdayShort = (iso) => capital(fmt({ weekday: 'short' })(iso));
 export const fmtMonthYear = (iso) => capital(fmt({ month: 'long', year: 'numeric' })(iso).replace(' de ', ' '));
 export const fmtDayMonth = (iso) => `${fromISO(iso).getDate()} ${fmtMonthShort(iso)}`;

@@ -1,46 +1,73 @@
-import { useState } from 'react';
-import { CalendarPlus, ChartColumn, ClipboardPlus, GraduationCap, Plus, Star, Timer } from 'lucide-react';
+import { ChartNoAxesColumn, ClipboardList, GraduationCap, NotebookPen, Plus, Star } from 'lucide-react';
 import { useStore } from '../../data/StoreContext.jsx';
-import { awaitingGrade, byId, events, isLateTask, upcomingExams, weekTotals } from '../../data/selectors.js';
-import { addDays, dayNumber, fmtLong, fmtMonthShort, fmtRelative, fmtWeekdayShort } from '../../lib/dates.js';
-import { fmtMin, fmtMinShort, plural } from '../../lib/format.js';
+import { EVENT_TYPES } from '../../data/constants.js';
+import { average, awaitingGrade, byId, events, isLateTask, upcomingExams } from '../../data/selectors.js';
+import { addDays, dayNumber, fmtMonthShort, fmtMonthYear, fmtRelative, fmtWeekdayLong } from '../../lib/dates.js';
+import { fmtGrade, plural } from '../../lib/format.js';
 import { navigate } from '../../lib/router.js';
 import { Button, IconButton } from '../../ui/Button.jsx';
-import { Segmented } from '../../ui/Fields.jsx';
-import { AddLink, EmptyState, PageHeader, Section } from '../../ui/Layout.jsx';
+import { PageHeader, Section } from '../../ui/Layout.jsx';
 import { useUI } from '../../ui/UIContext.jsx';
-import { EVENT_TYPES } from '../../data/constants.js';
 import { EventRow } from '../calendar/EventRow.jsx';
 import { OverdueNotice } from '../calendar/PlanView.jsx';
-import { ExamCard } from '../exams/ExamPieces.jsx';
 import { SessionRow } from '../sessions/SessionRow.jsx';
 import { TaskCard } from '../tasks/TaskCard.jsx';
 import { useActions } from '../useActions.js';
 import { DayArc } from './DayArc.jsx';
 
 export function HomePage() {
-  const { today } = useStore();
-  const { open } = useUI();
+  const { state, today } = useStore();
+  const mean = average(state.grades);
   return (
     <>
-      <PageHeader title="Hoy" eyebrow={fmtLong(today)}
+      <PageHeader title={`${fmtWeekdayLong(today)} ${dayNumber(today)}`} eyebrow={fmtMonthYear(today)}
         actions={(
           <>
-            <IconButton icon={Star} label="Notas" onClick={() => navigate('asignaturas/notas')} />
-            <IconButton icon={ChartColumn} label="Estadísticas" onClick={() => navigate('concentracion/estadisticas')} />
+            <button type="button" className="mean-chip" aria-label={mean === null ? 'Notas' : `Notas. Media ${fmtGrade(mean)}`} onClick={() => navigate('asignaturas/notas')}>
+              <Star size={17} aria-hidden="true" />{mean === null ? 'Notas' : fmtGrade(mean)}
+            </button>
+            <IconButton icon={ChartNoAxesColumn} label="Estadísticas" onClick={() => navigate('concentracion/estadisticas')} />
           </>
         )} />
       <DayArc />
-      <div className="quick">
-        <button type="button" onClick={() => open('exam')}><GraduationCap size={21} aria-hidden="true" />Examen</button>
-        <button type="button" onClick={() => open('task')}><ClipboardPlus size={21} aria-hidden="true" />Tarea</button>
-        <button type="button" className="is-main" onClick={() => navigate('concentracion')}><Timer size={21} aria-hidden="true" />Cronómetro</button>
-      </div>
+      <Tiles />
       <TodayPlan />
-      <NextExams />
-      <WeekSummary />
       <Upcoming />
     </>
+  );
+}
+
+/** Cuántos quedan, cuál es el siguiente, y añadir otro sin salir de aquí. */
+function Tile({ tone, icon: Icon, count, label, next, when, soon, empty, onOpen, onAdd, addLabel }) {
+  return (
+    <div className={`tile tone-${tone}`}>
+      <button type="button" className="tile-main" onClick={onOpen}>
+        <span className="tile-icon" aria-hidden="true"><Icon size={20} /></span>
+        <span className="tile-count"><strong>{count}</strong>{label}</span>
+        <span className="tile-next">{next ? <><em>{next}</em><b className={soon ? 'is-soon' : ''}>{when}</b></> : <em>{empty}</em>}</span>
+      </button>
+      <button type="button" className="tile-add" aria-label={addLabel} onClick={onAdd}><Plus size={18} strokeWidth={2.6} /></button>
+    </div>
+  );
+}
+
+function Tiles() {
+  const { state, today } = useStore();
+  const { open } = useUI();
+  const exams = upcomingExams(state, today);
+  const tasks = state.tasks.filter((t) => t.status !== 'completada').sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const soon = (date) => date <= addDays(today, 2);
+  const when = (date) => (date < today ? 'Atrasada' : fmtRelative(date, today));
+  const name = (x) => byId(state.subjects, x.subjectId)?.name;
+  return (
+    <div className="tiles">
+      <Tile tone="exam" icon={GraduationCap} count={exams.length} label={exams.length === 1 ? 'examen' : 'exámenes'} empty="Ninguno a la vista"
+        next={exams[0] && name(exams[0])} when={exams[0] && when(exams[0].date)} soon={exams[0] && soon(exams[0].date)}
+        onOpen={() => navigate('asignaturas/examenes')} onAdd={() => open('exam')} addLabel="Añadir examen" />
+      <Tile tone="task" icon={ClipboardList} count={tasks.length} label={tasks.length === 1 ? 'tarea' : 'tareas'} empty="Todo entregado"
+        next={tasks[0] && name(tasks[0])} when={tasks[0] && when(tasks[0].dueDate)} soon={tasks[0] && soon(tasks[0].dueDate)}
+        onOpen={() => navigate('asignaturas/tareas')} onAdd={() => open('task')} addLabel="Añadir tarea" />
+    </div>
   );
 }
 
@@ -50,13 +77,23 @@ function TodayPlan() {
   const sessions = state.sessions.filter((s) => s.date === today).sort((a, b) => a.done - b.done);
   const tasks = state.tasks.filter((t) => t.dueDate === today || isLateTask(t, today)).sort((a, b) => (a.status === 'completada') - (b.status === 'completada'));
   const steps = events(state, { from: today, to: today }).filter((e) => e.type === 'trabajo');
+  const waiting = awaitingGrade(state, today);
   const empty = !sessions.length && !tasks.length && !steps.length;
   return (
-    <Section title="Plan de hoy" action={!empty && <AddLink onClick={() => open('session')}>Sesión</AddLink>}>
+    <Section title="Plan de hoy">
       <OverdueNotice />
+      {waiting.length > 0 && (
+        <div className="notice notice-grade">
+          <Star size={20} aria-hidden="true" /><p><b>{plural(waiting.length, 'examen sin nota', 'exámenes sin nota')}</b>{waiting[0].title}</p>
+          <Button small variant="secondary" onClick={() => open('grade', { defaults: { examId: waiting[0].id } })}>Poner nota</Button>
+        </div>
+      )}
       {empty && (
-        <EmptyState compact icon={CalendarPlus} title="Hoy no tienes nada previsto" text="Reserva un rato para estudiar o disfruta del día libre."
-          action={<Button small icon={Plus} onClick={() => open('session')}>Añadir sesión</Button>} />
+        <button type="button" className="invite" onClick={() => open('session')}>
+          <span className="tile-icon tone-study" aria-hidden="true"><NotebookPen size={20} /></span>
+          <span><strong>Hoy no tienes nada previsto</strong><small>Toca para reservar un rato de estudio</small></span>
+          <Plus size={20} aria-hidden="true" />
+        </button>
       )}
       {(sessions.length > 0 || steps.length > 0) && (
         <div className="panel list today-list">
@@ -69,90 +106,26 @@ function TodayPlan() {
   );
 }
 
-function NextExams() {
-  const { state, today } = useStore();
-  const { open } = useUI();
-  const exams = upcomingExams(state, today);
-  const waiting = awaitingGrade(state, today);
-  return (
-    <Section title="Próximos exámenes" action={exams.length > 0 && <button type="button" className="link-btn" onClick={() => navigate('asignaturas/examenes')}>Ver todos</button>}>
-      {waiting.length > 0 && (
-        <div className="notice">
-          <Star size={20} aria-hidden="true" /><p><b>{plural(waiting.length, 'examen sin nota', 'exámenes sin nota')}</b>{waiting[0].title}</p>
-          <Button small onClick={() => open('grade', { defaults: { examId: waiting[0].id } })}>Añadir</Button>
-        </div>
-      )}
-      {exams.length
-        ? <div className="cards">{exams.slice(0, 3).map((e, i) => <ExamCard key={e.id} exam={e} featured={i === 0} />)}</div>
-        : (
-          <EmptyState compact icon={GraduationCap} title="Sin exámenes a la vista" text="Añade el próximo y reparte las horas de estudio."
-            action={<Button small icon={Plus} onClick={() => open('exam')}>Añadir examen</Button>} />
-        )}
-    </Section>
-  );
-}
-
-function WeekSummary() {
-  const { state, today } = useStore();
-  const days = weekTotals(state, today);
-  const planned = days.reduce((t, d) => t + d.planned, 0);
-  const real = days.reduce((t, d) => t + d.real, 0);
-  const max = Math.max(...days.flatMap((d) => [d.planned, d.real]), 60);
-  return (
-    <Section title="Tu semana" action={<button type="button" className="link-btn" onClick={() => navigate('calendario/semana')}>Ver semana</button>}>
-      <button type="button" className="panel pad week-summary" onClick={() => navigate('calendario/semana')}>
-        <span className="time-pair">
-          <span className="m-planned"><span>Previsto</span><strong>{fmtMin(planned)}</strong></span>
-          <span className="m-real"><span>Estudiado</span><strong>{fmtMin(real)}</strong></span>
-        </span>
-        <span className="week-bars">
-          {days.map((d) => (
-            <span key={d.date} className={d.date === today ? 'is-today' : ''} aria-label={`${fmtLong(d.date)}: previsto ${fmtMin(d.planned)}, estudiado ${fmtMin(d.real)}`} role="img">
-              <span className="week-bar">
-                <i className="pr-planned" style={{ height: `${(d.planned / max) * 100}%` }} />
-                <i className="pr-real" style={{ height: `${(d.real / max) * 100}%` }} />
-              </span>
-              <b>{fmtWeekdayShort(d.date).charAt(0)}</b>
-              <small>{d.planned ? fmtMinShort(d.planned) : ''}</small>
-            </span>
-          ))}
-        </span>
-      </button>
-    </Section>
-  );
-}
-
-const FILTERS = [{ value: 'todo', label: 'Todo' }, { value: 'tareas', label: 'Solo tareas' }];
-const LIMIT = 6;
+const LIMIT = 5;
 
 function Upcoming() {
   const { state, today } = useStore();
   const actions = useActions();
-  const [filter, setFilter] = useState('todo');
-  const list = events(state, { from: addDays(today, 1), to: '9999-12-31' })
-    .filter((e) => !e.done && e.type !== 'estudio' && (filter === 'todo' || e.type !== 'examen'));
+  const list = events(state, { from: addDays(today, 1), to: '9999-12-31' }).filter((e) => !e.done && e.type !== 'estudio');
+  if (!list.length) return null;
   return (
-    <Section title="Próximos acontecimientos">
-      <Segmented size="small" label="Filtrar acontecimientos" options={FILTERS} value={filter} onChange={setFilter} />
-      {list.length
-        ? (
-          <ol className="timeline">
-            {list.slice(0, LIMIT).map((e) => (
-              <li key={e.key} style={{ '--c': EVENT_TYPES[e.type].color }}>
-                <button type="button" onClick={() => actions.openEvent(e)}>
-                  <time dateTime={e.date}><b>{dayNumber(e.date)}</b>{fmtMonthShort(e.date)}</time>
-                  <span className="timeline-text">
-                    <small>{EVENT_TYPES[e.type].label} · {byId(state.subjects, e.subjectId)?.name}</small>
-                    <strong>{e.title}</strong>
-                  </span>
-                  <em>{fmtRelative(e.date, today)}</em>
-                </button>
-              </li>
-            ))}
-          </ol>
-        )
-        : <p className="quiet">{filter === 'todo' ? 'Aquí verás tus próximos exámenes, deberes y entregas.' : 'No tienes deberes ni trabajos próximos.'}</p>}
-      {list.length > LIMIT && <Button variant="secondary" block onClick={() => navigate('calendario')}>Ver el calendario</Button>}
+    <Section title="Lo que viene" action={<button type="button" className="link-btn" onClick={() => navigate('calendario')}>Calendario</button>}>
+      <ol className="upcoming">
+        {list.slice(0, LIMIT).map((e) => (
+          <li key={e.key} style={{ '--c': EVENT_TYPES[e.type].color }}>
+            <button type="button" onClick={() => actions.openEvent(e)}>
+              <time dateTime={e.date}><b>{dayNumber(e.date)}</b>{fmtMonthShort(e.date)}</time>
+              <span><small><b>{EVENT_TYPES[e.type].label}</b> {byId(state.subjects, e.subjectId)?.name}</small><strong>{e.title}</strong></span>
+              <em>{fmtRelative(e.date, today)}</em>
+            </button>
+          </li>
+        ))}
+      </ol>
     </Section>
   );
 }

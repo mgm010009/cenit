@@ -219,3 +219,23 @@ test('guardar y recuperar; unos datos ilegibles se apartan sin borrarse', async 
   assert.equal(loadState().subjects.length, 8);
   assert.equal(box.get(`${STORAGE_KEY}-ilegibles`), '{roto');
 });
+
+test('listas con guiones: escribir, unir líneas y pegar', async () => {
+  const { formatBullets, bulletTexts, parseBullets, toBullets } = await import('../src/lib/bullets.js');
+  assert.equal(formatBullets('Humanización'), '– Humanización');
+  assert.equal(formatBullets('– Humanización\n'), '– Humanización\n– ', 'Intro abre otro guion');
+  assert.equal(formatBullets('– Uno\n–'), '– Uno', 'borrar en un guion vacío lo quita');
+  assert.equal(formatBullets('– Uno\n–dos'), '– Unodos', 'borrar al principio une con la anterior');
+  assert.equal(formatBullets('- a\n* b\n2. c\n1984'), '– a\n– b\n– c\n– 1984', 'admite otras marcas sin comerse un año');
+  assert.equal(formatBullets('–'), '');
+  assert.deepEqual(bulletTexts('– a\n– \n–  A\n– b'), ['a', 'b']);
+
+  const before = [{ id: '1', text: 'Uno', status: 'repasado' }, { id: '2', text: 'Dos', status: 'proceso' }, { id: '3', text: 'Tres', status: 'sin' }];
+  assert.deepEqual(parseBullets(toBullets(before), before, {}), before, 'sin cambios, todo igual');
+  const edited = parseBullets('– Cero\n– Uno\n– Dos corregido\n– Tres', before, { status: 'sin' });
+  assert.deepEqual(edited.slice(1, 2), [before[0]], 'insertar arriba no mueve los estados');
+  assert.equal(edited[0].status, 'sin');
+  assert.equal(new Set(edited.map((e) => e.id)).size, 4);
+  const renamed = parseBullets('– Uno\n– Dos corregido\n– Tres', before, { status: 'sin' });
+  assert.deepEqual(renamed[1], { id: '2', text: 'Dos corregido', status: 'proceso' }, 'corregir un texto conserva su estado');
+});
