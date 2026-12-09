@@ -13,10 +13,11 @@ npm test          # pruebas de los cálculos
 npm run build     # versión final en dist/
 ```
 
-## Publicarla en GitHub Pages
+## Publicarla
 
-El flujo `.github/workflows/deploy.yml` prueba, compila y publica cada cambio de `main`.
-En el repositorio: Settings → Pages → Source: **GitHub Actions**.
+Está en https://mgm010009.github.io/cenit/
+
+`npm run publicar` prueba, compila y sube la versión final a la rama `gh-pages`.
 
 ## Cómo está organizada
 
