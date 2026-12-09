@@ -251,3 +251,18 @@ test('las notas antiguas reciben evaluación y número sin perderse', () => {
   const graded = run(n, { type: 'exam/save', exam: n.exams[0], grade: 7 });
   assert.deepEqual([graded.grades.at(-1).term, graded.grades.at(-1).number], [1, 1], 'poner la nota desde el examen también la sitúa');
 });
+
+test('el número de examen se pone solo y no deja huecos', () => {
+  let s = initialState();
+  const [a, b] = [subject(s, 'Historia').id, subject(s, 'TIC').id];
+  const add = (id, subjectId, term) => ({ type: 'grade/save', grade: { id, subjectId, term, examId: null, title: '', date: TODAY, value: 5, description: '', weight: 1 } });
+  const numbers = () => Object.fromEntries(s.grades.map((g) => [g.id, g.number]));
+  s = run(s, add('x1', a, 1), add('x2', a, 1), add('y1', b, 1), add('x3', a, 1), add('z1', a, 2));
+  assert.deepEqual(numbers(), { x1: 1, x2: 2, y1: 1, x3: 3, z1: 1 });
+  s = run(s, { type: 'grade/save', grade: { ...s.grades[0], value: 9 } });
+  assert.equal(numbers().x1, 1, 'editar la nota no la mueve');
+  s = run(s, { type: 'grade/delete', id: 'x1' });
+  assert.deepEqual(numbers(), { x2: 1, y1: 1, x3: 2, z1: 1 });
+  s = run(s, { type: 'grade/save', grade: { ...s.grades[0], term: 2 } });
+  assert.deepEqual(numbers(), { x2: 2, y1: 1, x3: 1, z1: 1 }, 'cambiar de evaluación la pone al final de la otra');
+});

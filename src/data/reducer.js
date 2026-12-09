@@ -57,10 +57,9 @@ function setExamGrade(state, exam, value) {
   const current = state.grades.find((g) => g.examId === exam.id);
   if (value === null) return current ? without(state.grades, current.id) : state.grades;
   if (current) return patch(state.grades, current.id, (g) => ({ ...g, value, subjectId: exam.subjectId }));
-  // Sin evaluación ni número: se le da el siguiente que toque.
-  return placeGrades([...state.grades, {
+  return [...state.grades, {
     id: newId(), subjectId: exam.subjectId, examId: exam.id, title: exam.title, date: exam.date, value, description: '', weight: 1,
-  }]);
+  }];
 }
 
 const pausedTimer = (t, now) =>
@@ -109,7 +108,12 @@ export function reducer(state, action) {
     case 'exam/save': {
       let next = { ...state, exams: upsert(state.exams, action.exam) };
       next.grades = action.grade === undefined ? state.grades : setExamGrade(state, action.exam, action.grade);
-      next.grades = next.grades.map((g) => (g.examId === action.exam.id ? { ...g, subjectId: action.exam.subjectId, title: action.exam.title } : g));
+      next.grades = placeGrades(next.grades.map((g) => {
+        if (g.examId !== action.exam.id) return g;
+        const before = byId(state.grades, g.id);
+        const moved = before && before.subjectId !== action.exam.subjectId;
+        return { ...g, subjectId: action.exam.subjectId, title: action.exam.title, number: moved ? null : g.number };
+      }));
       return cleanTimer(relinkSessions(next));
     }
     case 'exam/delete':
@@ -117,7 +121,7 @@ export function reducer(state, action) {
         ...state,
         sessions: detachSessions(state, 'examId', action.id),
         exams: without(state.exams, action.id),
-        grades: state.grades.filter((g) => g.examId !== action.id),
+        grades: placeGrades(state.grades.filter((g) => g.examId !== action.id)),
       });
     case 'content/save':
       return {
@@ -205,10 +209,13 @@ export function reducer(state, action) {
       const grade = exam ? { ...action.grade, subjectId: exam.subjectId, title: exam.title } : { ...action.grade, examId: null };
       // Nunca dos notas para el mismo examen.
       const grades = exam ? state.grades.filter((g) => g.examId !== exam.id || g.id === grade.id) : state.grades;
-      return { ...state, grades: placeGrades(upsert(grades, grade)) };
+      // Si cambia de asignatura o de evaluación, pasa a ser la última de su nuevo grupo.
+      const before = byId(state.grades, grade.id);
+      const stays = before && before.subjectId === grade.subjectId && before.term === grade.term;
+      return { ...state, grades: placeGrades(upsert(grades, { ...grade, number: stays ? before.number : null })) };
     }
     case 'grade/delete':
-      return { ...state, grades: without(state.grades, action.id) };
+      return { ...state, grades: placeGrades(without(state.grades, action.id)) };
 
     /* Cronómetro: solo marcas de tiempo, ningún contador */
     case 'timer/setup':

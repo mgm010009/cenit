@@ -12,21 +12,24 @@ export function termOf(date) {
   return month <= 3 ? 2 : 3;
 }
 
-const inSlot = (grades, subjectId, term) => grades.filter((g) => g.subjectId === subjectId && g.term === term);
+/** Número que tendrá la próxima nota de esa asignatura en esa evaluación. */
+export const nextNumber = (grades, subjectId, term) => grades.filter((g) => g.subjectId === subjectId && g.term === term).length + 1;
 
-/** El siguiente examen de esa asignatura en esa evaluación. */
-export const nextNumber = (grades, subjectId, term) =>
-  inSlot(grades, subjectId, term).reduce((max, g) => Math.max(max, g.number), 0) + 1;
-
-/** Da evaluación y número a las notas guardadas antes de que existieran, por orden de fecha. */
+/**
+ * Numera solas las notas: 1, 2, 3… dentro de cada asignatura y evaluación, sin huecos ni repetidos.
+ * Respeta el orden que ya tuvieran; las que no tienen número van detrás, por fecha.
+ */
 export function placeGrades(grades) {
-  const placed = new Map(grades.filter((g) => isTerm(g.term) && isNumber(g.number)).map((g) => [g.id, g]));
-  for (const g of [...grades].sort((a, b) => a.date.localeCompare(b.date))) {
-    if (placed.has(g.id)) continue;
-    const term = isTerm(g.term) ? g.term : termOf(g.date);
-    placed.set(g.id, { ...g, term, number: nextNumber([...placed.values()], g.subjectId, term) });
-  }
-  return grades.map((g) => placed.get(g.id));
+  const withTerm = grades.map((g) => ({ ...g, term: isTerm(g.term) ? g.term : termOf(g.date) }));
+  const order = (g) => (isNumber(g.number) ? g.number : Infinity);
+  const sorted = [...withTerm].sort((a, b) => (order(a) === order(b) ? a.date.localeCompare(b.date) : order(a) - order(b)));
+  const count = {};
+  const numbers = new Map(sorted.map((g) => {
+    const slot = `${g.subjectId}/${g.term}`;
+    count[slot] = (count[slot] || 0) + 1;
+    return [g.id, count[slot]];
+  }));
+  return withTerm.map((g) => ({ ...g, number: numbers.get(g.id) }));
 }
 
 export const bySlot = (a, b) => a.term - b.term || a.number - b.number || a.date.localeCompare(b.date);

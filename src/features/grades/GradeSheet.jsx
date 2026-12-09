@@ -12,11 +12,9 @@ import { ChoiceField, SegmentedField, TextArea, TextField } from '../../ui/Field
 import { Sheet, useSheet } from '../../ui/Sheet.jsx';
 import { SubjectField } from '../../ui/Subject.jsx';
 import { useUI } from '../../ui/UIContext.jsx';
-import { Wheel } from '../../ui/Wheel.jsx';
 import { useActions } from '../useActions.js';
 
 const TERM_OPTIONS = TERMS.map((t) => ({ value: t, label: `${t}.ª` }));
-const NUMBERS = Array.from({ length: 20 }, (_, i) => ({ value: i + 1, label: examName(i + 1) }));
 
 export function GradeSheet({ id, defaults = {} }) {
   const { state, dispatch, today } = useStore();
@@ -30,9 +28,8 @@ export function GradeSheet({ id, defaults = {} }) {
     return { examId, subjectId: exam.subjectId, title: exam.title, date, term: termOf(date) };
   };
   const [original] = useState(() => (id ? byId(state.grades, id) : null));
-  // number = null mientras no se toque: se propone el siguiente de esa asignatura y evaluación.
   const [form, setForm] = useState(() => original || {
-    id: newId(), subjectId: null, examId: null, title: '', date: today, term: termOf(today), number: null, description: '', weight: 1,
+    id: newId(), subjectId: null, examId: null, title: '', date: today, term: termOf(today), description: '', weight: 1,
     ...defaults, ...(defaults.examId ? fromExam(defaults.examId) : {}),
   });
   const [value, setValue] = useState(original ? fmtGrade(original.value) : '');
@@ -40,9 +37,9 @@ export function GradeSheet({ id, defaults = {} }) {
   const [errors, setErrors] = useState({});
   const set = (patch) => { setForm((f) => ({ ...f, ...patch })); setDirty(true); setErrors({}); };
 
-  const others = state.grades.filter((g) => g.id !== form.id);
-  const number = form.number ?? nextNumber(others, form.subjectId, form.term);
-  const repeated = others.some((g) => g.subjectId === form.subjectId && g.term === form.term && g.number === number);
+  // El número lo pone la app; aquí solo se enseña cuál será.
+  const stays = original && original.subjectId === form.subjectId && original.term === form.term;
+  const number = stays ? original.number : nextNumber(state.grades.filter((g) => g.id !== form.id), form.subjectId, form.term);
 
   // Solo exámenes ya hechos y sin nota: cada examen tiene una.
   const exams = state.exams
@@ -57,7 +54,7 @@ export function GradeSheet({ id, defaults = {} }) {
     };
     setErrors(found);
     if (Object.values(found).some(Boolean)) return;
-    dispatch({ type: 'grade/save', grade: { ...form, number, value: parsed, title: form.title.trim(), description: form.description.trim() } });
+    dispatch({ type: 'grade/save', grade: { ...form, value: parsed, title: form.title.trim(), description: form.description.trim() } });
     close();
     if (!original) notify('Nota añadida', { label: 'Ver notas', run: () => navigate('asignaturas/notas') });
   };
@@ -76,17 +73,11 @@ export function GradeSheet({ id, defaults = {} }) {
         <span>sobre 10</span>
         {errors.value && <p className="field-error" role="alert">{errors.value}</p>}
       </div>
-      <SubjectField value={form.subjectId} error={errors.subjectId} onChange={(subjectId) => set({ subjectId, number: null, ...(form.examId ? { examId: null, title: '' } : {}) })} />
-      <SegmentedField label="Evaluación" options={TERM_OPTIONS} value={form.term} onChange={(term) => set({ term, number: null })} />
-      <div className="field">
-        <span className="field-label">¿Qué examen ha sido?</span>
-        <div className="duration number-wheel">
-          <div className="duration-wheel"><Wheel label="Número de examen" options={NUMBERS} value={number} onChange={(n) => set({ number: n })} /></div>
-        </div>
-        {repeated && <p className="field-hint text-warn">Ya tienes una nota del {examName(number)} en la {termName(form.term)}.</p>}
-      </div>
+      <SubjectField value={form.subjectId} error={errors.subjectId} onChange={(subjectId) => set({ subjectId, ...(form.examId ? { examId: null, title: '' } : {}) })} />
+      <SegmentedField label="Evaluación" options={TERM_OPTIONS} value={form.term} onChange={(term) => set({ term })}
+        hint={form.subjectId ? `Será tu ${examName(number)} de la ${termName(form.term)}.` : undefined} />
       {exams.length > 0 && (
-        <ChoiceField label="¿Es uno de estos?" optional value={form.examId} onChange={(examId) => set(examId === form.examId ? fromExam(null) : { ...fromExam(examId), number: null })}
+        <ChoiceField label="¿Es uno de estos?" optional value={form.examId} onChange={(examId) => set(fromExam(examId === form.examId ? null : examId))}
           options={exams.map((e) => ({ value: e.id, label: e.title, note: fmtDayMonth(e.date), icon: GraduationCap }))} />
       )}
       {!form.examId && <TextField label="Tema" optional value={form.title} onChange={(title) => set({ title })} placeholder="La Guerra Fría" />}

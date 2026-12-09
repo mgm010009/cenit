@@ -139,7 +139,3 @@ textarea.input { resize: none; }
 .is-active .plan-day > svg { transform: rotate(180deg); }
 .plan-wheel { display: grid; justify-items: center; gap: 6px; padding: 0 12px 12px; border-top: 1px solid var(--line); }
 .plan-wheel .duration-wheel { width: 100%; }
-
-/* Número de examen: ancha para girarla bien, con los lados libres para desplazar el formulario */
-.number-wheel .wheel-scroll { width: 200px; }
-.number-wheel .wheel-scroll li { font-size: 1.45rem; }

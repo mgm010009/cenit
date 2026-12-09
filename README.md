@@ -32,6 +32,6 @@ Reglas que conviene mantener:
 
 - **Previsto y estudiado no se mezclan.** Lo previsto es `plannedMin` en el día de la sesión. Lo estudiado sale de `realEntries()`: los registros del cronómetro o, si la sesión solo se marcó como hecha, su tiempo previsto.
 - **Cada examen tiene como mucho una nota**, guardada en `grades` con su `examId`.
-- **Las notas se ordenan por evaluación (`term`) y número de examen (`number`)**, no por fecha. `placeGrades()` se los da a las que no los tengan.
+- **Las notas se ordenan por evaluación (`term`) y número de examen (`number`)**, no por fecha. El número lo pone siempre `placeGrades()`, contando dentro de cada asignatura y evaluación.
 - **Borrar un examen o una tarea no borra el tiempo ya estudiado.**
 - Las notas llevan `weight: 1`. Para añadir ponderaciones basta con dejar editar ese valor: `average()` ya lo usa.
