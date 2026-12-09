@@ -1,5 +1,6 @@
 import { addDays, weekDays } from '../lib/dates.js';
 import { CONTENT_STATUS } from './constants.js';
+import { bySlot } from './grading.js';
 
 const sum = (items, fn) => items.reduce((total, x) => total + fn(x), 0);
 const inRange = (date, range) => !range || (date >= range.from && date <= range.to);
@@ -88,16 +89,19 @@ export function average(grades) {
   return weight ? sum(valid, (g) => g.value * g.weight) / weight : null;
 }
 
-export const subjectGrades = (state, subjectId) =>
-  state.grades.filter((g) => g.subjectId === subjectId).sort((a, b) => b.date.localeCompare(a.date));
+export const subjectGrades = (state, subjectId) => state.grades.filter((g) => g.subjectId === subjectId);
 
-export const gradeTitle = (state, grade) =>
-  (grade.examId && byId(state.exams, grade.examId)?.title) || grade.title || 'Evaluación';
+/** Tema de la nota: el del examen vinculado o el que se escribió. Puede no haberlo. */
+export const gradeTopic = (state, grade) => (grade.examId && byId(state.exams, grade.examId)?.title) || grade.title || '';
 
-/** Cada nota en orden, junto a la media acumulada hasta ese momento. */
+/** Un punto por examen (evaluación y número), con la media de las notas que haya en él. */
 export function gradeEvolution(grades) {
-  const sorted = [...grades].sort((a, b) => a.date.localeCompare(b.date));
-  return sorted.map((g, i) => ({ id: g.id, date: g.date, value: g.value, mean: average(sorted.slice(0, i + 1)) }));
+  const slots = new Map();
+  for (const g of [...grades].sort(bySlot)) {
+    const key = `${g.term}-${g.number}`;
+    slots.set(key, [...(slots.get(key) || []), g]);
+  }
+  return [...slots.values()].map((list) => ({ term: list[0].term, number: list[0].number, value: average(list), count: list.length }));
 }
 
 /* ---------- Asignaturas ---------- */

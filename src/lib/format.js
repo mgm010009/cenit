@@ -18,6 +18,10 @@ export function fmtMinShort(min) {
 const gradeFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
 export const fmtGrade = (n) => gradeFormat.format(n);
 
+/** "1.er examen", "2.º examen" */
+export const examName = (n) => `${n}.${n === 1 || n === 3 ? 'er' : 'º'} examen`;
+export const termName = (t) => `${t}.ª evaluación`;
+
 /** Acepta "7,5" y "7.5". Devuelve null si no es una nota válida entre 0 y 10. */
 export function parseGrade(text) {
   const clean = String(text ?? '').trim().replace(',', '.');

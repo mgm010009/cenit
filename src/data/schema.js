@@ -1,6 +1,7 @@
 import { newId } from '../lib/id.js';
 import { isISODate, todayISO } from '../lib/dates.js';
 import { DEFAULT_SUBJECTS, SUBJECT_COLORS } from './constants.js';
+import { placeGrades } from './grading.js';
 
 export const SCHEMA_VERSION = 1;
 
@@ -87,5 +88,5 @@ export function normalize(raw) {
     sessionId: sessionIds.has(t.sessionId) ? t.sessionId : null,
   };
 
-  return { version: SCHEMA_VERSION, subjects, exams, sessions, tasks, grades, timer };
+  return { version: SCHEMA_VERSION, subjects, exams, sessions, tasks, grades: placeGrades(grades), timer };
 }

@@ -8,15 +8,15 @@ const BEHIND = 7;
 
 /**
  * Tira de días: elegir una fecha cercana es un toque. La última casilla abre el calendario
- * del móvil para las lejanas. `past` empieza unos días antes de hoy.
+ * del móvil para las lejanas.
  */
-export function DayField({ label, value, onChange, error, hint, past = false, marks = {} }) {
+export function DayField({ label, value, onChange, error, hint, marks = {} }) {
   const { today } = useStore();
   const strip = useRef(null);
   const valid = isISODate(value);
   const offset = valid ? diffDays(today, value) : 0;
-  const start = past || (offset < 0 && offset >= -BEHIND) ? -BEHIND : 0;
-  const days = Array.from({ length: (past ? 1 : AHEAD) - start }, (_, i) => addDays(today, start + i));
+  const start = offset < 0 && offset >= -BEHIND ? -BEHIND : 0;
+  const days = Array.from({ length: AHEAD - start }, (_, i) => addDays(today, start + i));
   const inside = days.includes(value);
 
   // Al abrir, el día elegido queda a la vista.

@@ -10,7 +10,7 @@ import { PlannedRealBar, Ring } from '../../ui/Progress.jsx';
 import { SubjectIcon } from '../../ui/Subject.jsx';
 import { useAddDefaults, useUI } from '../../ui/UIContext.jsx';
 import { ExamCard, pct } from '../exams/ExamPieces.jsx';
-import { GradeRow } from '../grades/GradeRow.jsx';
+import { GradesByTerm } from '../grades/GradesByTerm.jsx';
 import { TaskCard } from '../tasks/TaskCard.jsx';
 
 export function SubjectPage({ id, tab = 'resumen' }) {
@@ -128,14 +128,14 @@ function GradesTab({ subject, stats }) {
   const add = () => open('grade', { defaults: { subjectId: subject.id } });
   if (!grades.length) {
     return (
-      <EmptyState icon={Star} title="Sin notas todavía" text="Cuando añadas la primera, aquí verás la media de la asignatura."
+      <EmptyState icon={Star} title="Sin notas todavía" text="Cuando añadas la primera, aquí verás tu media de exámenes."
         action={<Button icon={Plus} onClick={add}>Añadir nota</Button>} />
     );
   }
   return (
     <>
-      <p className="quiet">Media de {fmtGrade(stats.average)} con {plural(grades.length, 'nota', 'notas')}.</p>
-      <div className="panel list">{grades.map((g) => <GradeRow key={g.id} grade={g} hideSubject />)}</div>
+      <p className="quiet">Media de exámenes: <b>{fmtGrade(stats.average)}</b>, con {plural(grades.length, 'examen', 'exámenes')}.</p>
+      <GradesByTerm grades={grades} hideSubject />
       <Button variant="secondary" icon={Plus} block onClick={add}>Añadir nota</Button>
     </>
   );

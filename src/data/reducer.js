@@ -1,4 +1,5 @@
 import { newId } from '../lib/id.js';
+import { placeGrades } from './grading.js';
 import { contentOptions, byId } from './selectors.js';
 import { isPlannable } from './planner.js';
 import { emptyTimer } from './schema.js';
@@ -56,9 +57,10 @@ function setExamGrade(state, exam, value) {
   const current = state.grades.find((g) => g.examId === exam.id);
   if (value === null) return current ? without(state.grades, current.id) : state.grades;
   if (current) return patch(state.grades, current.id, (g) => ({ ...g, value, subjectId: exam.subjectId }));
-  return [...state.grades, {
+  // Sin evaluación ni número: se le da el siguiente que toque.
+  return placeGrades([...state.grades, {
     id: newId(), subjectId: exam.subjectId, examId: exam.id, title: exam.title, date: exam.date, value, description: '', weight: 1,
-  }];
+  }]);
 }
 
 const pausedTimer = (t, now) =>
@@ -203,7 +205,7 @@ export function reducer(state, action) {
       const grade = exam ? { ...action.grade, subjectId: exam.subjectId, title: exam.title } : { ...action.grade, examId: null };
       // Nunca dos notas para el mismo examen.
       const grades = exam ? state.grades.filter((g) => g.examId !== exam.id || g.id === grade.id) : state.grades;
-      return { ...state, grades: upsert(grades, grade) };
+      return { ...state, grades: placeGrades(upsert(grades, grade)) };
     }
     case 'grade/delete':
       return { ...state, grades: without(state.grades, action.id) };

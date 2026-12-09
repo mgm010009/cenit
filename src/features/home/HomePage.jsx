@@ -23,7 +23,7 @@ export function HomePage() {
       <PageHeader title={`${fmtWeekdayLong(today)} ${dayNumber(today)}`} eyebrow={fmtMonthYear(today)}
         actions={(
           <>
-            <button type="button" className="mean-chip" aria-label={mean === null ? 'Notas' : `Notas. Media ${fmtGrade(mean)}`} onClick={() => navigate('asignaturas/notas')}>
+            <button type="button" className="mean-chip" aria-label={mean === null ? 'Notas' : `Notas. Media de exámenes ${fmtGrade(mean)}`} onClick={() => navigate('asignaturas/notas')}>
               <Star size={17} aria-hidden="true" />{mean === null ? 'Notas' : fmtGrade(mean)}
             </button>
             <IconButton icon={ChartNoAxesColumn} label="Estadísticas" onClick={() => navigate('concentracion/estadisticas')} />

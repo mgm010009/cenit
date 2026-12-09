@@ -132,7 +132,7 @@ test('notas: medias, sin ceros falsos y una por examen', () => {
   s = run(s, g('g4', fil, 9, '2026-12-18', 'ex'));
   assert.equal(s.grades.filter((x) => x.examId === 'ex').length, 1);
   assert.equal(sel.examGrade(s, 'ex').value, 9);
-  assert.deepEqual(sel.gradeEvolution(s.grades).map((x) => x.value), [5, 6, 9]);
+  assert.deepEqual(sel.gradeEvolution(s.grades).map((x) => [x.term, x.number, x.value, x.count]), [[1, 1, 7, 2], [1, 2, 6, 1]], 'el 1.er examen junta las dos asignaturas');
   s = run(s, { type: 'exam/save', exam: s.exams[0], grade: null });
   assert.equal(sel.examGrade(s, 'ex'), null);
   const zero = run(s, g('g5', mat, 0, '2026-12-06'));
@@ -238,4 +238,16 @@ test('listas con guiones: escribir, unir líneas y pegar', async () => {
   assert.equal(new Set(edited.map((e) => e.id)).size, 4);
   const renamed = parseBullets('– Uno\n– Dos corregido\n– Tres', before, { status: 'sin' });
   assert.deepEqual(renamed[1], { id: '2', text: 'Dos corregido', status: 'proceso' }, 'corregir un texto conserva su estado');
+});
+
+test('las notas antiguas reciben evaluación y número sin perderse', () => {
+  const s = JSON.parse(JSON.stringify(philosophy()));
+  const mat = subject(s, 'Matemáticas').id;
+  const old = (id, date, value, extra = {}) => ({ id, subjectId: mat, examId: null, title: '', date, value, description: '', weight: 1, ...extra });
+  s.grades = [old('c', '2027-02-10', 8), old('b', '2026-11-12', 5), old('a', '2026-10-14', 6), old('d', '2027-05-03', 9, { term: 2, number: 1 })];
+  const n = normalize(s);
+  assert.deepEqual(n.grades.map((g) => [g.id, g.term, g.number]), [['c', 2, 2], ['b', 1, 2], ['a', 1, 1], ['d', 2, 1]], 'lo ya puesto manda');
+  assert.deepEqual(normalize(JSON.parse(JSON.stringify(n))), n, 'no vuelve a cambiar');
+  const graded = run(n, { type: 'exam/save', exam: n.exams[0], grade: 7 });
+  assert.deepEqual([graded.grades.at(-1).term, graded.grades.at(-1).number], [1, 1], 'poner la nota desde el examen también la sitúa');
 });

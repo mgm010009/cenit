@@ -40,20 +40,41 @@
 .metrics dd { font-family: var(--display); font-size: 1.16rem; font-weight: 660; white-space: nowrap; }
 
 /* ---------- Notas ---------- */
-.mean-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 21px 22px; border-radius: 30px; border: 1px solid transparent; background: radial-gradient(80% 140% at 100% 100%, rgba(255, 122, 140, 0.75), transparent 74%) padding-box, linear-gradient(140deg, #4a3bb0, #7a45c4) padding-box, linear-gradient(150deg, #fff, rgba(255, 255, 255, 0.18) 55%, rgba(255, 190, 210, 0.5)) border-box; box-shadow: 0 26px 46px -28px #a25bd8; }
-.mean-hero div { display: grid; }
-.mean-hero span, .mean-hero small { font-size: 0.92rem; color: #ece4ff; }
-.mean-hero strong { font-family: var(--display); font-size: 3.7rem; font-weight: 740; letter-spacing: -0.025em; line-height: 1.02; }
+.mean-hero { border-radius: 30px; overflow: hidden; border: 1px solid transparent; background: radial-gradient(80% 110% at 100% 70%, rgba(255, 122, 140, 0.75), transparent 74%) padding-box, linear-gradient(140deg, #4a3bb0, #7a45c4) padding-box, linear-gradient(150deg, #fff, rgba(255, 255, 255, 0.18) 55%, rgba(255, 190, 210, 0.5)) border-box; box-shadow: 0 26px 46px -28px #a25bd8; }
+.mean-main { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px 18px; }
+.mean-main > div { display: grid; }
+.mean-main span, .mean-main small { font-size: 0.95rem; font-weight: 540; color: #f0e9ff; }
+.mean-main strong { font-family: var(--display); font-size: 3.9rem; font-weight: 740; letter-spacing: -0.025em; line-height: 1.02; }
 .mean-arc { width: 122px; flex: none; fill: none; stroke: rgba(30, 10, 70, 0.35); stroke-width: 12; stroke-linecap: round; overflow: visible; }
 .mean-arc-value { stroke: #ffd27d; transition: stroke-dasharray var(--slow) var(--ease); }
-.mean-card { display: grid; gap: 2px; padding: 14px 15px; border-radius: 23px; border: 1px solid transparent; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 26%, #211f45), #1d1c3d 65%) padding-box, linear-gradient(150deg, color-mix(in srgb, var(--c) 60%, #fff), rgba(255, 255, 255, 0.09) 55%) border-box; box-shadow: var(--shadow-1); transition: transform var(--mid) var(--spring); }
-.mean-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
-.mean-card-top strong { font-family: var(--display); font-size: 1.85rem; font-weight: 710; line-height: 1; }
-.mean-card b { font-size: 0.97rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mean-card small { font-size: 0.83rem; color: var(--text-2); }
-.mean-scale { position: relative; height: 8px; margin: 5px 0; border-radius: 4px; background: rgba(10, 8, 32, 0.5); }
-.mean-scale i { display: block; height: 100%; border-radius: 4px; background: var(--c); transition: width var(--slow) var(--ease); }
-.mean-scale em { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: #fff; }
+.mean-terms { display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(24, 12, 62, 0.42); border-top: 1px solid rgba(255, 255, 255, 0.22); }
+.mean-terms div { display: grid; justify-items: center; padding: 10px 2px 12px; }
+.mean-terms div + div { border-left: 1px solid rgba(255, 255, 255, 0.15); }
+.mean-terms dt { font-size: 0.79rem; color: #e4dbff; white-space: nowrap; }
+.mean-terms dd { font-family: var(--display); font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
+.mean-terms .is-empty { opacity: 0.6; }
+
+.mean-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1px; padding: 13px 14px 14px; border-radius: 24px; border: 1px solid transparent; background: radial-gradient(120% 90% at 100% 0, color-mix(in srgb, var(--c) 46%, transparent), transparent 78%) padding-box, linear-gradient(#232248, #1d1c3d) padding-box, linear-gradient(210deg, color-mix(in srgb, var(--c) 55%, #fff), rgba(255, 255, 255, 0.1) 55%) border-box; box-shadow: var(--shadow-1); transition: transform var(--mid) var(--spring); }
+.mean-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 7px; }
+.mean-card .ring-label b { font-size: 1.16rem; font-weight: 710; }
+.mean-card > b { font-family: var(--display); font-size: 1.1rem; font-weight: 640; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mean-card small { font-size: 0.84rem; color: var(--text-2); }
+.mean-diff { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 0.79rem !important; font-weight: 580; line-height: 1.2; color: var(--green-text) !important; }
+.mean-diff.is-down { color: var(--orange-text) !important; }
+
+.term-group { overflow: hidden; }
+.term-group header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(166, 123, 255, 0.16); border-bottom: 1px solid var(--line); }
+.term-group h3 { font-size: 1.08rem; font-weight: 650; }
+.term-group header span { font-size: 0.89rem; color: var(--text-2); }
+.term-group header b { margin-left: 3px; font-family: var(--display); font-size: 1.14rem; color: var(--text); }
+
+.evo-subjects { display: flex; gap: 8px; margin: 0 calc(var(--gutter) * -1); padding: 1px var(--gutter) 3px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.evo-subjects::-webkit-scrollbar { display: none; }
+.evo-subjects .chip { flex: none; white-space: nowrap; }
+.evo { padding: 8px 12px 8px; }
+.evo .quiet { padding: 10px 6px; }
+.chart .tick-term { font-weight: 660; fill: var(--violet-text) !important; }
+.chart .evo-label, .chart .evo-label text { fill: var(--text) !important; font-family: var(--display); font-size: 14px; font-weight: 660; }
 
 .chart { margin: 6px 0 0; }
 /* Recharts pone el color en línea */
