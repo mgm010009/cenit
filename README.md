@@ -1,5 +1,7 @@
 # Cénit
 
+## 👉 [ABRIR LA APP](https://mgm010009.github.io/cenit/)
+
 Centro de control académico para el móvil: asignaturas, exámenes, plan de estudio, calendario, tareas, notas y cronómetro.
 
 React + Vite, sin servidor. Los datos se guardan solo en el navegador del dispositivo (`localStorage`, clave `cenit:datos`).
