@@ -1,0 +1,49 @@
+:root {
+  /* Noche: del fondo a lo más cercano, cada capa sube un escalón de luz */
+  --bg: #0b1226;
+  --s1: #141f3b;
+  --s2: #1b294b;
+  --s3: #263760;
+  --well: #0e1730;
+
+  --line: rgba(150, 178, 255, 0.13);
+  --line-strong: rgba(150, 178, 255, 0.26);
+  --edge: rgba(190, 208, 255, 0.12);
+
+  --text: #eef3ff;
+  --text-2: #b3c1e2;
+  --text-3: #8b9bc2;
+
+  --blue: #3d7bff;
+  --blue-deep: #2459e0;
+  --blue-text: #8fb3ff;
+  --violet: #8f6cf5;
+  --violet-text: #bba6ff;
+  --green: #1fb57a;
+  --green-text: #58dca8;
+  --orange: #e0832f;
+  --orange-text: #ffb573;
+  --red: #e14f62;
+  --red-text: #ff97a3;
+  --planned: #3d7bff;
+
+  --r-s: 11px;
+  --r-m: 16px;
+  --r-l: 22px;
+  --r-xl: 28px;
+
+  --shadow-1: 0 1px 2px rgba(3, 7, 20, 0.4), 0 6px 16px -8px rgba(3, 7, 20, 0.6);
+  --shadow-2: 0 2px 4px rgba(3, 7, 20, 0.35), 0 18px 36px -16px rgba(3, 7, 20, 0.85);
+  --glow: 0 8px 24px -8px rgba(61, 123, 255, 0.6);
+
+  --ease: cubic-bezier(0.22, 0.8, 0.28, 1);
+  --fast: 140ms;
+  --mid: 260ms;
+  --slow: 600ms;
+
+  --nav: 64px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --gutter: 18px;
+  --max: 480px;
+}
