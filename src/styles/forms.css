@@ -140,7 +140,6 @@ textarea.input { resize: none; }
 .plan-wheel { display: grid; justify-items: center; gap: 6px; padding: 0 12px 12px; border-top: 1px solid var(--line); }
 .plan-wheel .duration-wheel { width: 100%; }
 
-.number-picker { display: flex; flex-wrap: wrap; gap: 8px; }
-.number-picker button { flex: 1 0 46px; max-width: 72px; height: 54px; text-align: center; border-radius: 17px; border: 1px solid transparent; font-family: var(--display); font-size: 1.22rem; font-weight: 650; color: var(--text-2); background: linear-gradient(#262550, #211f46) padding-box, linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06)) border-box; transition: transform var(--mid) var(--spring); }
-.number-picker button:active { transform: scale(0.92); }
-.number-picker button[aria-checked='true'] { color: #fff; background: linear-gradient(180deg, var(--a1), var(--a2)) padding-box, linear-gradient(180deg, color-mix(in srgb, var(--a) 40%, #fff), var(--a2)) border-box; box-shadow: 0 10px 20px -10px var(--a); }
+/* Número de examen: ancha para girarla bien, con los lados libres para desplazar el formulario */
+.number-wheel .wheel-scroll { width: 200px; }
+.number-wheel .wheel-scroll li { font-size: 1.45rem; }

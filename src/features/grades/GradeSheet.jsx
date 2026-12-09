@@ -12,10 +12,11 @@ import { ChoiceField, SegmentedField, TextArea, TextField } from '../../ui/Field
 import { Sheet, useSheet } from '../../ui/Sheet.jsx';
 import { SubjectField } from '../../ui/Subject.jsx';
 import { useUI } from '../../ui/UIContext.jsx';
+import { Wheel } from '../../ui/Wheel.jsx';
 import { useActions } from '../useActions.js';
 
 const TERM_OPTIONS = TERMS.map((t) => ({ value: t, label: `${t}.ª` }));
-const USUAL = 5;
+const NUMBERS = Array.from({ length: 20 }, (_, i) => ({ value: i + 1, label: examName(i + 1) }));
 
 export function GradeSheet({ id, defaults = {} }) {
   const { state, dispatch, today } = useStore();
@@ -42,7 +43,6 @@ export function GradeSheet({ id, defaults = {} }) {
   const others = state.grades.filter((g) => g.id !== form.id);
   const number = form.number ?? nextNumber(others, form.subjectId, form.term);
   const repeated = others.some((g) => g.subjectId === form.subjectId && g.term === form.term && g.number === number);
-  const numbers = Array.from({ length: Math.max(USUAL, number) }, (_, i) => i + 1);
 
   // Solo exámenes ya hechos y sin nota: cada examen tiene una.
   const exams = state.exams
@@ -79,10 +79,9 @@ export function GradeSheet({ id, defaults = {} }) {
       <SubjectField value={form.subjectId} error={errors.subjectId} onChange={(subjectId) => set({ subjectId, number: null, ...(form.examId ? { examId: null, title: '' } : {}) })} />
       <SegmentedField label="Evaluación" options={TERM_OPTIONS} value={form.term} onChange={(term) => set({ term, number: null })} />
       <div className="field">
-        <span className="field-label field-label-split">¿Qué examen ha sido?<b>{examName(number)}</b></span>
-        <div className="number-picker" role="radiogroup" aria-label="Número de examen">
-          {numbers.map((n) => <button key={n} type="button" role="radio" aria-checked={n === number} aria-label={examName(n)} onClick={() => set({ number: n })}>{n}.º</button>)}
-          <button type="button" aria-label="Más exámenes" onClick={() => set({ number: numbers.length + 1 })}>+</button>
+        <span className="field-label">¿Qué examen ha sido?</span>
+        <div className="duration number-wheel">
+          <div className="duration-wheel"><Wheel label="Número de examen" options={NUMBERS} value={number} onChange={(n) => set({ number: n })} /></div>
         </div>
         {repeated && <p className="field-hint text-warn">Ya tienes una nota del {examName(number)} en la {termName(form.term)}.</p>}
       </div>
